@@ -35,61 +35,11 @@ Zooz has really embraced the Home Assistant community. Agnes, their VP of Brand 
 
 ## Devices
 
-In case you didn’t know, Works with Home Assistant differs from other certification programs as products are rigorously tested in-house to ensure they work seamlessly out of the box. Any company joining also commits to providing long-term support and firmware updates while being a positive force in the Home Assistant community. Works with Home Assistant is operated by the [Open Home Foundation](https://www.openhomefoundation.org/), and the support of [Home Assistant Cloud](/cloud/) subscribers funds this work.
+In case you didn’t know, Works with Home Assistant differs from other certification programs as products are rigorously tested in-house to ensure they work seamlessly out of the box. Any company joining also commits to providing long-term support and firmware updates while being a positive force in the Home Assistant community. Works with Home Assistant is operated by the [Open Home Foundation](https://www.openhomefoundation.org/), and the support of [Home Assistant Link](/cloud/) (formerly known as Home Assistant Cloud) subscribers funds this work.
 
 Zooz has had a large group of devices certified, one of the largest number of devices we’ve ever certified for a launch into the program. Kudos to the foundation team, and Zooz for making such a great variety of new devices available to our community.
 
-**Leak Protection**
-
-[ZAC36 Titan Water Valve Actuator](https://www.getzooz.com/zooz-zac36-titan-water-valve-actuator/)
-
-**Plugs**
-
-[ZEN04 Smart Plug](https://www.getzooz.com/zooz-zen04-smart-plug/)
-
-[ZEN05 Outdoor Plug](https://www.getzooz.com/zooz-zen05-outdoor-smart-plug/)
-
-**Relays**
-
-[ZEN16 Multi Relay](https://www.getzooz.com/zooz-zen16-multirelay/)
-
-[ZEN51 Dry Contact Relay](https://www.getzooz.com/zooz-zen51-dry-contact-relay/)
-
-[ZEN52 Double Relay](https://www.getzooz.com/zooz-zen52-double-relay/)
-
-[ZEN53 DC Motor Controller](https://www.getzooz.com/zooz-zen53-dc-motor-controller/)
-
-**Lighting Switches**
-
-[ZEN30 Double Switch](https://www.getzooz.com/zooz-zen30-double-switch/)
-
-[ZEN32 Scene Controller](https://www.getzooz.com/zooz-zen32-scene-controller/)
-
-[ZEN71 On Off Switch](https://www.getzooz.com/zooz-zen71-on-off-switch/)
-
-[ZEN72 Dimmer](https://www.getzooz.com/zooz-zen72-dimmer/)
-
-[ZEN74 Toggle Dimmer](https://www.getzooz.com/zooz-zen74-s2-toggle-dimmer/)
-
-[ZEN76 S2 On Off Switch](https://www.getzooz.com/zooz-zen76-s2-700-series-switch/)
-
-[ZEN77 S2 Dimmer](https://www.getzooz.com/zooz-zen77-s2-dimmer/)
-
-**Sensors**
-
-[ZSE11 Q Sensor (4in1)](https://www.getzooz.com/zooz-zse11-q-sensor/)
-
-[ZSE18 Motion Sensor](https://www.getzooz.com/zooz-zse18-s2-motion-sensor/)
-
-[ZSE41 Open / Close XS Sensor](https://www.getzooz.com/zooz-zse41-open-close-xs-sensor/)
-
-[ZSE42 Water Leak XS Sensor](https://www.getzooz.com/zooz-zse42-water-leak-xs-sensor/)
-
-[ZSE43 Tilt Shock XS Sensor](https://www.getzooz.com/zooz-zse43-tilt-shock-xs-sensor/)
-
-[ZSE44 Temperature Humidity XS Sensor](https://www.getzooz.com/zooz-zse44-temperature-humidity-xs-sensor/)
-
-[ZSE70 Outdoor Motion Sensor](https://www.getzooz.com/zse70-outdoor-motion-sensor/)
+{% include integrations/device_list.html brand="zooz" %}
 
 ## Frequencies and firmware
 
@@ -103,7 +53,7 @@ It’s great to read stories on social media or our forums where smart home devi
 
 <lite-youtube videoid="7k8Vm-CVhmg" videotitle="Video of the valve actuator"></lite-youtube>
 
-Z-Wave, like other open standards we support, works locally, and all of the devices listed above will work locally, without the need for any extra cloud connection or apps. Remember, if you’re also looking for remote access to make sure you don’t miss any critical notifications while you’re away from home, an easy way to get this set up is to subscribe to [Home Assistant Cloud](/cloud/). Not only will this help you monitor your smart home remotely, but you’ll also be supporting the development of Home Assistant.
+Z-Wave, like other open standards we support, works locally, and all of the devices listed above will work locally, without the need for any extra cloud connection or apps. Remember, if you’re also looking for remote access to make sure you don’t miss any critical notifications while you’re away from home, an easy way to get this set up is to subscribe to [Home Assistant Link](/cloud/). Not only will this help you monitor your smart home remotely, but you’ll also be supporting the development of Home Assistant.
 
 ## FAQs
 

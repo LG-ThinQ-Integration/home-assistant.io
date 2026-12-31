@@ -1,23 +1,13 @@
 ---
-title: Mold Indicator
 description: How to use the mold growth indication integration in Home Assistant
-ha_category:
-  - Environment
-  - Helper
 ha_release: '0.20'
-ha_iot_class: Calculated
-ha_quality_scale: internal
 ha_domain: mold_indicator
-ha_config_flow: true
-ha_platforms:
-  - sensor
-ha_integration_type: helper
 related:
   - docs: /docs/configuration/
     title: Configuration file
 ---
 
-The Mold Indicator sensor {% term integration %} uses data from two temperature sensors and a humidity sensor to predict the humidity near a cold surface. High humidity may lead to mold growth at more than ~70% and causes condensation at 100%.
+The **Mold Indicator** {% term integration %} uses data from two temperature sensors and a humidity sensor to predict the humidity near a cold surface. High humidity may lead to mold growth at more than ~70% and causes condensation at 100%.
 
 The sensor data may be used, for example, to detect bad air quality (high humidity) or automate the operation of indoor air humidifiers to keep the indoor humidity at an optimum.
 
@@ -91,10 +81,24 @@ From there, the sensor calculates the relative humidity near the given surface b
 
 ## Calibration
 
-The Mold Indicator sensor integration needs to be calibrated in order to estimate the temperature at the critical point from the outdoor and indoor temperature. First find the coldest surface in the room (critical point), which is typically near the window frames, but depends on the insulation of your home. For calibration you need to measure the temperature at this critical point and simultaneously write down the values for the indoor- and outdoor temperature sensors used for the Mold Indicator. Be sure that there is a significant indoor to outdoor temperature difference to get the best calibration results.
+The Mold Indicator sensor integration needs to be calibrated to estimate the temperature at the critical point from the outdoor and indoor temperature. First find the coldest surface in the room (critical point), which is typically near the window frames, but depends on the insulation of your home. For calibration you need to measure the temperature at this critical point and simultaneously write down the values for the indoor- and outdoor temperature sensors used for the Mold Indicator. Be sure that there is a significant indoor to outdoor temperature difference to get the best calibration results.
 
 With the three measured temperatures (in Celsius or Fahrenheit), the calibration_factor for your configuration file is given by:
 
 ```text
 calibration_factor = (temp_indoor - temp_outdoor) / (temp_criticalpoint - temp_outdoor)
 ```
+
+The ISO 13788 standard describes the same relationship as a temperature factor at the internal surface:
+
+```text
+temperature_factor = (temp_criticalpoint - temp_outdoor) / (temp_indoor - temp_outdoor)
+```
+
+The calibration factor is the reciprocal of this value. If you know the temperature factor, you can calculate the calibration factor:
+
+```text
+calibration_factor = 1 / temperature_factor
+```
+
+For example, a temperature factor of 0.75 corresponds to a calibration factor of about 1.33.

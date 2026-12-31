@@ -1,69 +1,79 @@
 ---
 title: "Authentication"
-description: "Documentation on authentication in Home Assistant."
+description: "Overview of Home Assistant user accounts, Nabu Casa accounts, login screens, and password management."
+
+related:
+  - docs: /docs/configuration/user-configuration/
+    title: People and user configuration
+  - docs: /docs/authentication/multi-factor-auth/
+    title: Multi-factor authentication
+  - docs: /docs/authentication/providers/
+    title: Authentication providers
+  - docs: /docs/locked_out/
+    title: I'm locked out!
 ---
 
 The authentication system secures access to Home Assistant.
 
+## Home Assistant account and Nabu Casa account
+
+Home Assistant uses two separate accounts, each with its own password:
+
+- Your Home Assistant user account signs you in to Home Assistant itself. You get it during [onboarding](/getting-started/onboarding/), or an administrator adds you under [People](/docs/configuration/user-configuration/). It has a username, not an email address. You use it on the Home Assistant login screen, whether you connect at home, through a remote URL (including your Home Assistant Link URL), or in the [Home Assistant Companion app](https://companion.home-assistant.io/docs/getting_started/).
+- Your Nabu Casa account is optional. You only need it for [Home Assistant Link](/link/), and you create it when you start a free trial. It uses an email address. You use it to sign in under {% my link title="**Settings** > **Home Assistant Link**" %}, to restore a Home Assistant Link backup during onboarding, and on the Nabu Casa account page. You never use it on the Home Assistant login screen.
+
+If you use a password manager, save the two accounts as separate entries.
+
 ## Login screen
 
-You are greeted with a log in screen, asking you for username and password.
+When you open Home Assistant, the login screen usually asks for your **Username** and **Password**.
+This is your Home Assistant user account, not your Nabu Casa account.
+If you forgot your username or password, select **Forgot password?** on the login screen, or refer to [I'm locked out!](/docs/locked_out/#forgot-username).
 
-<img src='/images/docs/authentication/login-outside-local-network.png' alt='Screenshot of the login screen, when logging in from within the local network' style='border: 0;box-shadow: none;'>
+<img src='/images/docs/authentication/login-outside-local-network.png' alt='Screenshot of the login screen, when logging in from outside the local network' style='border: 0;box-shadow: none;'>
 
-## User accounts
+For information about user accounts, such as adding people, managing users, and changing display names or usernames, refer to [user configuration](/docs/configuration/user-configuration/).
 
-When you start Home Assistant for the first time, the _owner_ user account is created. This account has some special privileges and can:
+## Managing account access
 
-- Create and manage other user accounts.
-- Configure integrations and other settings (coming soon).
+Your password is the key to your home, so choose a strong, unique one. This matters even more once you access Home Assistant from outside your local network, where others could try to sign in, too. For extra protection, you can also turn on [multi-factor authentication](/docs/authentication/multi-factor-auth/).
 
-{% warning %}
-For the moment, other user accounts will have the same access as the owner account. In the future, non-owner accounts will be able to have restrictions applied.
-{% endwarning %}
+You can manage how you sign in from your own account profile.
 
-{% note %}
-If you want to manage users and you're an owner but you do not see "Users" in your main configuration menu, make sure that **Advanced Mode** is enabled for your user in your profile.
-{% endnote %}
+To open it, go to {% my profile_security title="**User profile** > **Security**" %}. These settings only affect your own account.
 
-### Your account profile
+On the **Security** page, you can:
 
-Once you're logged in, you can see the details of your account on the {% my profile title="**User profile**" %} page by selecting on the circular at the very bottom of the sidebar.
+- [Change your password](#changing-your-account-password).
+- Turn [multi-factor authentication](/docs/authentication/multi-factor-auth/) on or off for an extra level of security.
+- Manage your **Refresh tokens**. A refresh token is created each time you sign in from a device. Delete one to force that device to sign out.
+  - Unused refresh tokens are automatically removed. A refresh token is considered unused if it has not been used to sign in within 90 days. If you need a permanent token, we recommend using a [long-lived access token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) instead.
+- Create [long-lived access tokens](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) so scripts and apps can securely interact with Home Assistant.
+  Each token shows when it was created and, if available, when and from which IP address it was last used.
+  This helps you find tokens you no longer need, so you can delete them.
 
-<img src='/images/docs/authentication/profile.png' alt='Screenshot of the profile page' style='border: 0;box-shadow: none;'>
+In addition to the settings above, Administrators can enable IP banning to prevent brute force attacks by going to {% my network title="**Settings** > **System** > **Network** > **HTTP server** > **IP banning**" %}.
 
-You can:
 
-- Change your password.
-- Enable or disable [multi-factor authentication](/docs/authentication/multi-factor-auth/).
-- Delete _Refresh Tokens_. These are created when you log in from a device. Delete them if you want to force the device to log out.
-- Create [Long Lived Access Tokens](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token) so scripts can securely interact with Home Assistant.
-- Define language and other locale settings.
-- Log out of Home Assistant.
+## Changing your account password
 
-{% note %}
-Unused refresh tokens will be automatically removed. A refresh token is considered unused if it has not been used for a login within 90 days. If you need a permanent token, then we recommend using [Long Lived Access Tokens](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token).
-{% endnote %}
+To change the password of your own account:
 
-### Securing your login
-
-_Make sure to choose a secure password!_ At some time in the future, you will probably want to access Home Assistant from outside your local network. This means you are also exposed to random black-hats trying to do the same. Treat the password like the key to your house.
-
-As an extra level of security, you can turn on [multi-factor authentication](/docs/authentication/multi-factor-auth/).
-
-## Adding a person to Home Assistant
-
-If you have administrator rights, you can [add a person to Home Assistant](/integrations/person/#adding-a-person-to-home-assistant) and create them a user account.
-
-## Changing display or username
-
-To learn how to change a display or username, refer to [setting up basic information](/docs/configuration/basic/).
+1. Go to {% my profile_security title="**User profile** > **Security**" %}.
+2. In the **Change password** card, enter your **Current password**.
+3. Enter your **New password**, then enter it again under **Confirm new password**.
+4. Select **Submit**.
+5. Home Assistant asks whether you want to sign out of all other sessions. Select **Yes** to force every other device to sign in again with the new password, or **No** to keep them signed in.
 
 ## Other authentication techniques
 
 Home Assistant provides several ways to authenticate. See the [Auth providers](/docs/authentication/providers/) section.
 
 ## Troubleshooting
+
+### Forgot username or password
+
+If you can no longer sign in, or you forgot your username or password, refer to [Help, I'm locked out!](/docs/locked_out/).
 
 ### Authentication failures from `127.0.0.1`
 
@@ -97,7 +107,7 @@ If you lose the password associated with the owner account, you need to [start a
 
 You have to use a domain name, not IP address, to remote access Home Assistant otherwise you will get `Error: invalid client id or redirect url` error on the login form. However, you can use the IP address to access Home Assistant in your home network.
 
-This is because we only allow an IP address as a client ID when your IP address is an internal network address (e.g., `192.168.0.1`) or loopback address (e.g., `127.0.0.1`).
+This is because we only allow an IP address as a client ID when your IP address is an internal network address (such as `192.168.0.1`) or loopback address (such as `127.0.0.1`).
 
 If you don't have a valid domain name for your Home Assistant instance, you can modify the `hosts` file on your computer to fake one.
 On Linux edit the `/etc/hosts` file, and add following entry:
@@ -108,7 +118,7 @@ On Linux edit the `/etc/hosts` file, and add following entry:
 
 Replace `12.34.56.78` with your Home Assistant's public IP address.
 
-This will allow you to open Home Assistant at `http://homeassistant.home:8123/`
+This lets you open Home Assistant at `http://homeassistant.home:YOUR_PORT/`. Replace `YOUR_PORT` with the port you use to reach Home Assistant at its public IP address. If that port is `80`, you can leave it out and use `http://homeassistant.home/`. To find out which port Home Assistant uses, refer to [Port forwarding](/docs/configuration/remote/#port-forwarding).
 
 ### Stuck on loading data
 

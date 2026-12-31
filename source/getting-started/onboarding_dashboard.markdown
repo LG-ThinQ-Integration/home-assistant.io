@@ -1,146 +1,112 @@
 ---
-title: "Edit the dashboard"
-description: "Instructions on editing the dashboard for the first time"
+title: "Introduction to dashboards"
+description: "Get to know the Overview dashboard that Home Assistant builds for you, and create your first dashboard for the kitchen, with the time, the weather forecast, and your shopping list. No coding required."
 ---
 
-Dashboards are customizable pages to display information about your smart home devices.
+Dashboards show the state of your home and let you control it.
+This page introduces the **Overview** dashboard.
+Then you create your own dashboard for the kitchen.
+It shows the time, the weather forecast, and your shopping list.
 
-## Dashboards, cards, and views
+## Dashboards, views, and cards
 
-The screenshot shows an **Overview** dashboard with many [cards](/dashboards/cards/) to represent sensor values. For example, the status of some lights, a media player, and some temperature values. It also shows control elements. For example, you can change the ventilation, the color of the lights, or turn on a smart TV and start YouTube.
+You open your dashboards from the sidebar.
+A dashboard has one or more views, which are its tabs.
+Each view shows cards.
+A card shows a {% term device %} or an {% term entity %}, and often lets you control it.
+For example, a card can show a {% term light %} and let you turn it on or off.
 
-### Views
+Home Assistant creates several [dashboards for you](/dashboards/dashboards/#dashboards-that-home-assistant-creates-for-you).
+Examples are **Overview**, **Energy**, and **History**.
 
-The following screenshot shows a fully populated dashboard in [masonry view](/dashboards/masonry/) layout. The icons in the blue menu bar on top each represent a different tab. Each tab contains a [view](/dashboards/views/).
+## The Overview dashboard
 
-<p class='img'>
-<img src='/images/getting-started/lovelace.png' alt='Screenshot of a populated Overview dashboard in masonry view'>
-Screenshot of a populated Overview dashboard in masonry view layout.
-</p>
+The **Overview** dashboard is the first page you see after onboarding.
+Home Assistant builds it from your {% term devices %} and {% term areas %}, and keeps it up to date.
 
-The following screenshot shows a fully populated dashboard in [sections view](/dashboards/sections/) layout.
+![Overview dashboard with a welcome message, a Favorites section, area tiles grouped by floor, and summaries for lights, climate, security, media players, maintenance, and energy](/images/dashboards/overview-dashboard.png)
 
-<p class='img'>
-    <img src="/images/dashboards/section_view.png" alt="A fully populated dashboard in Sections view layout"/>
-    A fully populated dashboard in Sections view layout
-</p>
+At the top are your favorites.
+Below them, each area has a tile, grouped by {% term floor %}.
+Devices without an area are behind the **Devices** tile.
+Summaries such as **Lights** and **Climate** tell you what is going on.
 
-### Different dashboard types
+To get the most out of the **Overview** dashboard, [create your areas](/docs/organizing/areas/#creating-an-area) and [assign your devices to them](/docs/organizing/areas/#assigning-an-area-to-multiple-items).
 
-In the sidebar on the left, you see the names of different dashboards. Home Assistant comes with [different dashboard types](/dashboards/dashboards/) out of the box.
+## Changing the Overview dashboard
 
-- Overview
-- Energy
-- Map
-- Logbook
-- History
-- To-do lists
+To change the **Overview** dashboard, use one of the following tasks:
 
-## First contact with the Overview dashboard
+- [Personalizing the Overview dashboard](/dashboards/dashboards/#personalizing-the-overview-dashboard)
+- [Adding, removing, and reordering favorites on the Overview dashboard](/dashboards/dashboards/#adding-removing-and-reordering-favorites-on-the-overview-dashboard)
+- [Moving a card on the Overview dashboard](/dashboards/dashboards/#moving-a-card-on-the-overview-dashboard)
+- [Deleting a card from the Overview dashboard](/dashboards/dashboards/#deleting-a-card-from-the-overview-dashboard)
 
-The **Overview** [dashboard](/dashboards/) is the first page you see after the [onboarding process](/getting-started/onboarding).
+## Tutorial: Create a kitchen dashboard
 
-If you just onboarded, your dashboard will be nearly empty. It is using the [masonry view](/dashboards/masonry/) layout and shows cards for devices that were detected automatically. Your dashboard may look quite different, depending on the devices that you have at home.
+In this tutorial, you create a dashboard for your kitchen.
+It shows the time, the weather forecast, and your shopping list.
+You learn how to add cards in two ways, how to change a card, and how to arrange cards.
+On your own dashboard, you decide which cards go where.
+The **Overview** dashboard stays as it is.
 
-<p class='img'>
-<img src='/images/getting-started/onboarding_dashboard_raspi_bluetooth.png' alt='Screenshot of the Overview dashboard with Bluetooth devices'>
-Screenshot of a new Overview dashboard with Bluetooth devices.
-</p>
+During onboarding, Home Assistant set up a shopping list and a weather forecast for you.
+You use them in this tutorial, so you don't need any {% term devices %}.
 
-Let's take a look at the devices that were detected and which cards are used to represent them on the dashboard.
+Prerequisites:
 
-- 1 Sonos speaker: [media control](/dashboards/media-control/) card
-- 1 Person (away): [entities](/dashboards/entities/) card
-- 1 Weather forecast: [weather forecast](/dashboards/weather-forecast/) card
-- 2 temperature sensors: [entities](/dashboards/entities/) card
+- You are signed in as an administrator.
 
-### Sonos speaker
+### Step 1: Create the dashboard
 
-If you have a smart speaker connected to Wi-Fi, for example, this can be detected.
+1. Create a new dashboard from scratch, with the title `Kitchen`.
+   - For the steps, refer to [Creating a new dashboard](/dashboards/dashboards/#creating-a-new-dashboard).
+2. Open the **Kitchen** dashboard, and in the top right, select **Edit dashboard** {% icon "mdi:pencil" %}.
+   - Result: The dashboard has one section, called **New section**.
 
-### Person
+### Step 2: Add the weather forecast
 
-After onboarding, the first person shown here is the Home Assistant owner. Next to the name, it claims the person is **away**. You can track whether a person is present or not and create automations based on that. For example, turn down the heating when everyone has left the home. For more information on presence based automations, start with [presence detection](/getting-started/presence-detection/).
+The weather forecast is for the home location you chose during onboarding.
+To change the location, follow the steps in [Editing the home information](/docs/configuration/basic/#editing-the-home-information).
+The forecast follows the new location automatically.
+If you didn't choose a location during onboarding, you don't have a weather forecast yet.
+In that case, set your home location first, and then add the [Met.no](/integrations/met/) {% term integration %}.
 
-### Weather forecast
+1. In the section, select **Add card** {% icon "mdi:plus" %}.
+2. On the **By entity** tab, select the weather {% term entity %} of your home.
+   - The entity has the name you gave your home during onboarding.
+3. From the suggested cards, select **Weather forecast - Daily**.
+   - Result: The weather forecast card is added to the section.
 
-The weather forecast card is shown automatically if you provided a location during onboarding.
+### Step 3: Add the shopping list
 
-### Temperature sensors
+1. Select **Add card** {% icon "mdi:plus" %}, and on the **By entity** tab, select **Shopping list**.
+2. From the suggested cards, select **To-do list**.
+   - Result: The shopping list is added below the weather forecast.
+3. To give the card a name, select the card, and enter a **Title**.
+   - For example, enter `Groceries`.
+4. Select **Save**.
+   - Result: The shopping list shows its new name.
 
-The temperature sensors are shown because the Home Assistant device used here (Raspberry Pi) has a built-in Bluetooth module. In Giulia's home, there were 2 Bluetooth temperature sensors present. If your Home Assistant does not have a Bluetooth module (yet), Bluetooth devices in your home won't be shown automatically.
+### Step 4: Add a clock
 
-If your Home Assistant has other controllers, such as a [Zigbee](/integrations/zha/) or a [Z-Wave](/integrations/zwave_js/) controller, and you have Zigbee or Z-Wave devices, these could be detected and shown here. However, these devices usually need to be paired first.
+1. Select **Add card** {% icon "mdi:plus" %}, and on the **By card** tab, select **Clock**.
+   - Result: The settings of the clock card open.
+2. To show a clock with hands, under **Clock style**, select **Analog**.
+3. Under **Clock size**, select **Large**.
+4. To change the size of the card, on the **Layout** tab, turn off **Use recommended size**.
+   - To try different sizes, drag the sliders. The horizontal slider sets the width, and the vertical slider sets the height.
+   - To let the clock fill the width of the section, turn on **Full width**.
+5. Select **Save**.
+   - Result: The clock is added below the shopping list.
 
-## Creating a new dashboard and edit cards
+### Step 5: Arrange the cards
 
-The default **Overview** dashboard updates automatically when you add new devices. However, once you start editing the default dashboard, it no longer updates automatically. For this reason, we start here by adding a new dashboard. This lets us keep the default **Overview** dashboard.
+1. To show the clock first, drag it above the weather forecast.
+2. In the top right, select **Done**.
+   - Result: Your kitchen dashboard shows the time, the weather forecast, and your shopping list.
 
-In the following steps, we will create a new dashboard and edit some card settings.
-
-1. Go to {% my lovelace_dashboards title="**Settings** > **Dashboards**" %} and select **Add dashboard**.
-   ![Screenshot of the dashboard list](/images/dashboards/dashboard-manage-02.png)
-2. In the dialog, choose **Default dashboard**.
-3. In the **Add new dashboard** dialog, enter a name and select an icon.
-   - Leave the **Admin only** and **Show in sidebar** options as they are.
-   - Select **Create**.
-   - **Result**: The dashboard is added.
-4. Open your new dashboard and in the top right of the screen, select the <img height="28px" src="/images/blog/2024-03-dashboard-chapter-1/mdi-edit.png" alt="Edit icon"/> button.
-5. By editing the dashboard, you are taking over control of this dashboard.
-     - This means that it is no longer automatically updated when new dashboard elements become available.
-     - To continue, in the dialog, select the three dots {% icon "mdi:dots-vertical" %} menu, then select **Take control**.
-     - Read and accept this before continuing.
-     - You can't get this specific dashboard back to update automatically. However, you can create a new default dashboard.
-6. Your dashboard might not have much on it yet.
-   - If you have smart home devices in your home, some may have been connected automatically.
-   - In this example, some Bluetooth temperature sensors and an AV receiver connected automatically.
-   - Some cards are there by default, such as the weather, a card for the person who set up the system, and the text-to-speech service.
-
-    ![Dashboard after onboarding a new device](/images/getting-started/onboarding_dashboard_01.png)
-7. Next, we want to edit the weather card.
-   - Select the weather card.
-   - Then, select the cogwheel {% icon "mdi:cog-outline" %}.
-
-   ![Weather details](/images/getting-started/weather_card_details_01.png)
-
-8. Change any of the units, if you like.
-   - Do not change the **Entity ID**.
-   - Once you are done, select **Update**.
-   ![Weather details](/images/getting-started/onboarding_card_settings_01.png)
-
-9. Next, we want to add a new card for this weather {% term service %}.
-   - Select the weather card again, select the three dots {% icon "mdi:dots-vertical" %}, then **Device info**.
-   - Under **Sensors**, select **Add to dashboard**, then **Pick different card**.
-   ![Dashboard - change the card type](/images/getting-started/onboarding_pick_different_card_01.png)
-
-10. From the list, select **Show current weather and forecast**.
-11. Select the details to be shown on the card.
-    ![Dashboard - change the card details](/images/getting-started/onboarding_card_settings_02.png)
-    - **Save** your changes
-    - You now see the forecast card on the dashboard.
-
-12. Now let's delete the other weather card.
-    - In the top right corner, select the pencil.
-    ![Dashboard - edit the dashboard](/images/getting-started/onboarding_edit_dashboard_01.png)
-    - On the card, select the three dots {% icon "mdi:dots-vertical" %} menu and select **Delete**.
-    ![Dashboard - delete card](/images/getting-started/onboarding_dashboard_delete_card.png)
-13. Finally, we want to move the weather card to the top left corner.
-    - On the bottom of the card, select the number or use the minus button to enter `1`.
-    - Repeat this on other cards, if you want to move them around.
-    - When you are done, in the top right corner, select **Done**.
-14. If you want to change any of the other cards, select the **Edit** button on the card.
-15. Congratulations! You have completed your first dashboard customization.
-16. While your dashboard is still small, this is a good moment to [migrate it into sections view](/dashboards/views/#migrating-a-view-into-a-sections-view).
-    - The sections view offers features such as drag and drop, customizing number and width of columns, and more heading options.
-    - To learn more, head over to the documentation on [section view](/dashboards/sections/).
-
-## Learning more about dashboards
-
-If you want to learn more about dashboards, views, and cards, take a look at these topics:
-
-1. Take a look at the [introduction to dashboards](/dashboards/) and learn about [dashboard types](/dashboards/dashboards).
-2. Learn more about [view types](/dashboards/views/)
-3. Learn how to [add cards](/dashboards/cards/#adding-cards-to-your-dashboard) to a view.
+To add more cards and change them later, refer to [Dashboard cards](/dashboards/cards/).
 
 ## Next step: integrations
 
@@ -151,5 +117,9 @@ To continue with this tutorial, select the button below to learn about {% term i
 ## Related topics
 
 - [Dashboards](/dashboards/)
-- [Views](/dashboards/views/)
-- [Add cards to views](/dashboards/cards/#adding-cards-to-your-dashboard)
+- [Managing dashboards](/dashboards/dashboards/)
+- [Dashboard cards](/dashboards/cards/)
+- [Areas](/docs/organizing/areas/)
+- [Meteorologisk institutt (Met.no)](/integrations/met/)
+- [Shopping list](/integrations/shopping_list/)
+- [Clock card](/dashboards/clock/)

@@ -8,6 +8,8 @@ related:
     title: Themes
   - docs: /dashboards/cards/
     title: Dashboard cards
+  - docs: /dashboards/naming/
+    title: Entity and card naming
 ---
 
 The statistic card allows you to display a statistical value for an entity.
@@ -32,7 +34,7 @@ type:
   type: string
 entity:
   required: true
-  description: "A entity ID of a sensor with statistics, or an external statistic id"
+  description: "An entity ID of a sensor with statistics, or an external statistic id"
   type: string
 stat_type:
   required: true
@@ -40,9 +42,9 @@ stat_type:
   type: string
 name:
   required: false
-  description: Name of entity.
-  type: string
-  default: Entity name.
+  description: Overwrites the default name of the entity. Can be a string, or a name configuration object. See [Entity and card naming](/dashboards/naming/).
+  type: [string, map, list]
+  default: "[Default name of the entity](/dashboards/naming/#default-name), or the name of the external statistic"
 icon:
   required: false
   description: Overwrites icon.

@@ -9,7 +9,7 @@ categories: Announcements
 og_image: /images/blog/2019-04-hassio-ingress/blogpost.png
 ---
 
-Today we are proud to introduce a new feature for Hass.io called Ingress. Ingress allows Hass.io add-ons to seamlessly integrate their user interface with Home Assistant. Home Assistant will take care of the authentication and the secure connection, so users can start using the add-on directly, without any configuration necessary by the users. It just works. Even with Nabu Casa’s Home Assistant Cloud Remote UI!
+Today we are proud to introduce a new feature for Hass.io called Ingress. Ingress allows Hass.io add-ons to seamlessly integrate their user interface with Home Assistant. Home Assistant will take care of the authentication and the secure connection, so users can start using the add-on directly, without any configuration necessary by the users. It just works. Even with Nabu Casa’s Home Assistant Link (formerly known as Home Assistant Cloud) Remote UI!
 
 <p class='img'>
 <img src='/images/blog/2019-04-hassio-ingress/ingress-demo.gif' alt='Ingress demo on Hass.io'>
@@ -83,4 +83,4 @@ We found a last minute issue impacting Firefox based browsers (including the Tor
 [InfluxDB]: https://github.com/hassio-addons/addon-influxdb#readme
 [SSH & Web Terminal]: https://github.com/hassio-addons/addon-ssh#readme
 [AdGuard Home]: https://github.com/hassio-addons/addon-adguard-home#readme
-[dev-docs]: https://developers.home-assistant.io/docs/add-ons/presentation/#ingress
+[dev-docs]: https://developers.home-assistant.io/docs/apps/presentation/#ingress

@@ -1,24 +1,10 @@
 ---
-title: Hyperion
 description: Instructions on how to integrate Hyperion into Home Assistant.
-ha_category:
-  - Light
 ha_release: 0.7.6
-ha_iot_class: Local Push
 ha_domain: hyperion
-ha_codeowners:
-  - '@dermotduffy'
-ha_config_flow: true
-ha_ssdp: true
-ha_platforms:
-  - camera
-  - light
-  - sensor
-  - switch
-ha_integration_type: integration
 ---
 
-The Hyperion integration allows you to integrate your
+The **Hyperion** {% term integration %} allows you to integrate your
 [Hyperion](https://docs.hyperion-project.org/) into Home Assistant. Hyperion is
 an open source Ambilight implementation which runs on many platforms.
 
@@ -52,9 +38,9 @@ added/removed from Home Assistant.
 The default light entity will send data to Hyperion on the priority you have configured 
 during integration setup. When turned off, it will clear the configured priority again. 
 Other light sources independent of Home Assistant configured in Hyperion might still be 
-active and cause light to be emitted. In order to turn the light output off entirely 
+active and cause light to be emitted. To turn the light output off entirely 
 regardless of active light sources, you can enable the LED device entity that acts as 
-a global switch (see Advanced Entities).
+a global switch (see [Entities for higher extensibility and interoperability](/integrations/hyperion/#entities-for-higher-extensibility-and-interoperability)).
 
 ## Effects
 
@@ -67,7 +53,7 @@ A Hyperion camera entity is created that shows a stream of the input to Hyperion
 USB Capture device). This could be used to show a small "preview window" next to TV
 controls, for example.
 
-Please note that only the currently live Hyperion priority can be streamed, and only
+Only the currently live Hyperion priority can be streamed, and only
 streamable sources will actually stream content (e.g., USB Capture Devices will work, but
 static colors will not).
 
@@ -75,10 +61,10 @@ static colors will not).
 
 A sensor (Visible Priority) provides the effect currently displayed by the Hyperion server for the selected instance. Attributes of this sensor provide more details on the nature of the effect. For a detailed description, refer to the [Hyperion API](https://docs.hyperion-project.org/en/json/ServerInfo.html#priorities).
 
-## Advanced entities
+## Entities for higher extensibility and interoperability
 
 The Hyperion integration comes with a series of disabled-by-default entities for
-advanced usecases. These entities expose 'raw' underlying Hyperion API components for
+particular use cases. These entities expose 'raw' underlying Hyperion API components for
 improved extensibility and interoperability which are particularly useful in cases where
 there are multiple Hyperion server clients (of which Home Assistant is one).
 
@@ -95,7 +81,7 @@ Provided entities for controlling external sources:
 
 ### Control over Hyperion functionality
 
-Further advanced entities to control Hyperion functionality:
+Further entities to control Hyperion functionality:
 
 - There will be additional `switch.[instance]_component_[component]` entities that can
   be used to toggle the relevant underlying Hyperion component as shown on the Hyperion
@@ -105,13 +91,30 @@ Further advanced entities to control Hyperion functionality:
 - `switch.[instance]_component_all`: refers to the entire Hyperion instance state that
   controls the toggle on the Hyperion server `Dashboard` page.
 
-## Examples
+## Hyperion automation examples
 
-To start Hyperion with an effect, use the following automation:
+Use the Hyperion light and switch entities to start effects and capture sources together with your other devices. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-```yaml
-automation:
-- alias: "Turn Hyperion effect on when light goes on"
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Starting an effect when the light turns on
+
+Start Hyperion with an effect when you turn on the Hyperion light.
+
+- **Trigger**: State changed
+  - **Entity**: Hyperion (`light.hyperion`)
+  - **To**: On
+- **Action**: Turn on light
+  - **Target**: Hyperion (`light.hyperion`)
+  - **Effect**: `Full color mood blobs`
+
+{% details "YAML example for starting an effect when the light turns on" %}
+
+Replace the entity ID with the one of your Hyperion light.
+
+{% example %}
+automation: |
+  alias: "Start a Hyperion effect when the light turns on"
   triggers:
     - trigger: state
       entity_id: light.hyperion
@@ -122,34 +125,62 @@ automation:
         entity_id: light.hyperion
       data:
         effect: "Full color mood blobs"
-```
+{% endexample %}
 
-To have the lights playing an effect when pausing, idle or turn off a media player like Plex you can use this example:
+{% enddetails %}
 
-```yaml
-- alias: "Set hyperion effect after playback"
+### Automation: Playing an effect when playback stops
+
+Play an effect on the lights when a media player like Plex pauses, becomes idle, or turns off.
+
+- **Trigger**: State changed
+  - **Entity**: Plex (`media_player.plex`)
+  - **To**: Off, Paused, Idle
+- **Action**: Turn on light
+  - **Target**: Hyperion (`light.hyperion`)
+  - **Effect**: `Full color mood blobs`
+
+{% details "YAML example for playing an effect when playback stops" %}
+
+Replace the entity IDs with the ones of your media player and Hyperion light.
+
+{% example %}
+automation: |
+  alias: "Play a Hyperion effect after playback"
   triggers:
     - trigger: state
       entity_id: media_player.plex
-      to: "off"
-    - trigger: state
-      entity_id: media_player.plex.plex
-      to: "paused"
-    - trigger: state
-      entity_id: media_player.plex.plex
-      to: "idle"
+      to:
+        - "off"
+        - "paused"
+        - "idle"
   actions:
     - action: light.turn_on
       target:
         entity_id: light.hyperion
       data:
         effect: "Full color mood blobs"
-```
+{% endexample %}
 
-To capture the screen on a USB capture device, when playing something on a media_player, you can use this example:
+{% enddetails %}
 
-```yaml
-- alias: "Set hyperion when playback starts"
+### Automation: Capturing the screen when playback starts
+
+Turn on USB capture when a media player starts playing. The USB capture switch is disabled by default. To enable it, see [Entities for higher extensibility and interoperability](#entities-for-higher-extensibility-and-interoperability).
+
+- **Trigger**: State changed
+  - **Entity**: Plex (`media_player.plex`)
+  - **To**: Playing
+- **Action**: Turn on switch
+  - **Target**: Hyperion Component USB capture (`switch.hyperion_component_usb_capture`)
+
+{% details "YAML example for capturing the screen when playback starts" %}
+
+Replace the entity IDs with the ones of your media player and the USB capture switch of your Hyperion instance. In this example, the instance is named `hyperion`, so `switch.[instance]_component_usb_capture` becomes `switch.hyperion_component_usb_capture`.
+
+{% example %}
+automation: |
+  alias: "Start Hyperion USB capture when playback starts"
   triggers:
     - trigger: state
       entity_id: media_player.plex
@@ -157,25 +188,45 @@ To capture the screen on a USB capture device, when playing something on a media
   actions:
     - action: switch.turn_on
       target:
-        entity_id: switch.[instance]_component_usb_capture
-```
+        entity_id: switch.hyperion_component_usb_capture
+{% endexample %}
 
-To toggle the LED device together with the light entity in order to turn light output on or off for all sources. In this example both entities are turned on together, create another automation with the values reversed for turning both off:
+{% enddetails %}
 
-```yaml
-- alias: "Turn LED device on when Hyperion light is activated"
+### Automation: Turning on the LED device with the light
+
+Turn on the LED device together with the Hyperion light, so that light output is on for all sources. To turn both off together, create another automation with the values reversed. The LED device switch is disabled by default. To enable it, see [Entities for higher extensibility and interoperability](#entities-for-higher-extensibility-and-interoperability).
+
+- **Trigger**: State changed
+  - **Entity**: Hyperion (`light.hyperion`)
+  - **From**: Off
+  - **To**: On
+- **Condition**: State
+  - **Entity**: Hyperion Component LED device (`switch.hyperion_component_led_device`)
+  - **State**: Off
+- **Action**: Turn on switch
+  - **Target**: Hyperion Component LED device (`switch.hyperion_component_led_device`)
+
+{% details "YAML example for turning on the LED device with the light" %}
+
+Replace the entity IDs with the ones of your Hyperion light and the LED device switch of your Hyperion instance. In this example, the instance is named `hyperion`, so `switch.[instance]_component_led_device` becomes `switch.hyperion_component_led_device`.
+
+{% example %}
+automation: |
+  alias: "Turn on the Hyperion LED device with the light"
   triggers:
     - trigger: state
-      entity_id:
-        - light.hyperion
+      entity_id: light.hyperion
       from: "off"
       to: "on"
   conditions:
     - condition: state
-      entity_id: switch.[instance]_component_led_device
+      entity_id: switch.hyperion_component_led_device
       state: "off"
   actions:
     - action: switch.turn_on
       target:
-        entity_id: switch.[instance]_component_led_device
-```
+        entity_id: switch.hyperion_component_led_device
+{% endexample %}
+
+{% enddetails %}

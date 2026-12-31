@@ -4,7 +4,9 @@ title: "Security audits of Home Assistant"
 description: "Home Assistant hired Cure53 to do a security audit as part of our regular security assessments. You are safe. No authentication bypasses have been found."
 date: 2023-10-19 00:00:00
 date_formatted: "October 19, 2023"
-author: Paulus Schoutsen & Franck Nijhof
+author:
+  - Paulus Schoutsen
+  - Franck Nijhof
 comments: true
 categories:
   - Announcements
@@ -14,7 +16,7 @@ _Summary: Home Assistant had two security audits done as part of our regular sec
 
 Security is very important to us at Home Assistant and Nabu Casa. Being open source makes it easy to let anyone audit our code&mdash;and based on reported issues&mdash;people do. However, you also need to hire people to do an actual security audit to ensure that all the important code has been covered.
 
-Subscribing to [Home Assistant Cloud](https://www.nabucasa.com/) provides funding for the ongoing development and maintenance of Home Assistant, including external security audits. To ensure that our security is top-notch, Nabu Casa hired Cure53 to perform a security audit of critical parts of Home Assistant. [Cure53](https://cure53.de/) is a well-known cybersecurity firm that in the past found vulnerabilities in [Mastodon](https://arstechnica.com/security/2023/07/mastodon-fixes-critical-tootroot-vulnerability-allowing-node-hijacking/) and [Ring products](https://foundation.mozilla.org/en/blog/mozilla-publishes-ring-doorbell-vulnerability-following-amazons-apathy/).
+Subscribing to [Home Assistant Link](https://www.nabucasa.com/) (formerly known as Home Assistant Cloud) provides funding for the ongoing development and maintenance of Home Assistant, including external security audits. To ensure that our security is top-notch, Nabu Casa hired Cure53 to perform a security audit of critical parts of Home Assistant. [Cure53](https://cure53.de/) is a well-known cybersecurity firm that in the past found vulnerabilities in [Mastodon](https://arstechnica.com/security/2023/07/mastodon-fixes-critical-tootroot-vulnerability-allowing-node-hijacking/) and [Ring products](https://foundation.mozilla.org/en/blog/mozilla-publishes-ring-doorbell-vulnerability-following-amazons-apathy/).
 
 Cure53 found issues in Home Assistant, 3 of which were marked as “critical” severity. The critical issues would allow an attacker to trick users and steal login credentials. All reported issues have been addressed as part of Home Assistant 2023.9, released on September 6, 2023. No authentication bypass issues have been found. According to Cure53’s report:
 

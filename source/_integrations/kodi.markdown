@@ -1,24 +1,10 @@
 ---
-title: Kodi
 description: Instructions on how to integrate Kodi into Home Assistant.
-ha_category:
-  - Media player
-  - Media source
-  - Notifications
 ha_release: pre 0.7
-ha_iot_class: Local Push
-ha_codeowners:
-  - '@OnFreund'
 ha_domain: kodi
-ha_config_flow: true
-ha_zeroconf: true
-ha_platforms:
-  - media_player
-  - notify
-ha_integration_type: integration
 ---
 
-The `kodi` platform allows you to control a [Kodi](https://kodi.tv/) multimedia system from Home Assistant.
+The **Kodi** {% term integration %} allows you to control a [Kodi](https://kodi.tv/) multimedia system from Home Assistant.
 
 The preferred way to set up the Kodi platform is through discovery, which requires an enabled [web interface](https://kodi.wiki/view/Web_interface) on your Kodi installation.
 
@@ -27,83 +13,151 @@ There is currently support for the following device types within Home Assistant:
 - [Media player](#configuration)
 - [Notifications](#notifications)
 
+## Prerequisites
+
+1. In Kodi, go to **Settings** > **Services** > **Control**.
+2. Turn on **Allow remote control via HTTP**.
+   Home Assistant sends its requests to the web server of Kodi.
+   Note the **Port**, and if **Require authentication** is on, also the **Username** and **Password**.
+3. Turn on **Allow remote control from applications on this system**, and if Home Assistant runs on another device, also **Allow remote control from applications on other systems**.
+   With these, Kodi tells Home Assistant right away when something changes, over a WebSocket connection.
+   Without them, Home Assistant checks Kodi for changes every 10 seconds.
+
 {% include integrations/config_flow.md %}
 
-If you previously had Kodi configured through {% term "`configuration.yaml`" %}, it's advisable to remove it, and configure from the UI.
-If you do not remove it, your configuration will be imported with the following limitations:
-- Your turn on/off actions will not be imported. This functionality is now available through device triggers.
-- You may have duplicate entities.
-- Kodi must be on when Home Assistant is loading for the first time for the configuration to be imported.
+{% configuration_basic %}
+Host:
+  description: "The hostname or IP address of the device running Kodi. For example, `192.168.1.100` or `kodi.local`."
+Port:
+  description: "The port of the Kodi web server, as shown under **Settings** > **Services** > **Control** in Kodi. The default is `8080`."
+Uses an SSL certificate:
+  description: "Turn on if you reach Kodi over HTTPS."
+Username:
+  description: "The username of the Kodi web server. Home Assistant asks for it only if Kodi requires authentication. The default username in Kodi is `kodi`."
+Password:
+  description: "The password of the Kodi web server. Home Assistant asks for it only if Kodi requires authentication."
+WebSocket port:
+  description: "Home Assistant asks for it only if it can't connect to Kodi on port `9090`, the Kodi default. Enter the port if you changed it in the `advancedsettings.xml` file of Kodi. Leave it empty if you don't use the WebSocket connection. Home Assistant then checks Kodi for changes every 10 seconds."
+{% endconfiguration_basic %}
 
-### Turning On/Off
+{% include integrations/actions.md %}
 
-You can customize your turn on and off actions through automations. Simply use the relevant Kodi device triggers and your automation will be called to perform the `turn_on` or `turn_off` sequence; see the [Kodi turn on/off samples](#kodi-turn-onoff-samples) section for scripts that can be used.
+## Kodi automation examples
 
-These automations can be configured through the UI (see [device triggers](/docs/automation/trigger/#device-triggers) for automations).  If you prefer YAML, you'll need to get the device ID from the UI automation editor.  Automations would be of the form:
+Use the Kodi device triggers and keypress events to control Kodi and other devices. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-```yaml
-automation:
-  - alias: "Kodi: turn on"
-    triggers:
-      - trigger: device
-        device_id: !secret kodi_device_id
-        domain: kodi
-        entity_id: media_player.kodi
-        type: turn_on
-    actions:
-      - action: script.kodi_turn_on
+{% include docs/paste_yaml_tip.md %}
 
-  - alias: "Kodi: turn off"
-    triggers:
-      - trigger: device
-        device_id: !secret kodi_device_id
-        domain: kodi
-        entity_id: media_player.kodi
-        type: turn_off
-    actions:
-      - action: script.kodi_turn_off
-```
+### Automation: Running a script when Kodi is turned on
 
-### Actions
+Customize what turning on Kodi does: when you turn on Kodi from Home Assistant, the Kodi device trigger starts this automation, which runs your turn-on script. This example uses the [Wake on LAN script](#turning-on-kodi-with-wake-on-lan).
 
-#### Action `kodi.add_to_playlist`
+- **Trigger**: Device
+  - **Device**: Your Kodi
+  - **Trigger**: Kodi turned on
+- **Action**: Your turn-on script (`script.turn_on_kodi_with_wol`)
 
-Add music to the default playlist (i.e., playlistid=0).
+{% details "YAML example for running a script when Kodi is turned on" %}
 
-| Data attribute | Optional | Description                                                                                                                                              |
-| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity_id`    | no       | Name(s) of the Kodi entities where to add the media.                                                                                                     |
-| `media_type`   | yes      | Media type identifier. It must be one of SONG or ALBUM.                                                                                                  |
-| `media_id`     | no       | Unique Id of the media entry to add (`songid` or `albumid`). If not defined, `media_name` and `artist_name` are needed to search the Kodi music library. |
-| `media_name`   | no       | Optional media name for filtering media. Can be 'ALL' when `media_type` is 'ALBUM' and `artist_name` is specified, to add all songs from one artist.     |
-| `artist_name`  | no       | Optional artist name for filtering media.                                                                                                                |
+Replace `YOUR_KODI_DEVICE_ID` with the device ID of your Kodi, and the entity IDs with the ones of your Kodi media player and turn-on script. To find the device ID, go to {% my devices title="**Settings** > **Devices & services** > **Devices**" %} and select your Kodi: the device ID is the last part of the page address.
 
-#### Action `kodi.call_method`
+<!-- textlint-disable terminology -->
+{% example %}
+automation: |
+  alias: "Kodi: turn on"
+  triggers:
+    - trigger: device
+      device_id: YOUR_KODI_DEVICE_ID
+      domain: kodi
+      entity_id: media_player.kodi
+      type: turn_on
+  actions:
+    - action: script.turn_on_kodi_with_wol
+{% endexample %}
+<!-- textlint-enable terminology -->
 
-Call a [Kodi JSON-RPC API](https://kodi.wiki/?title=JSON-RPC_API) method with optional parameters. Results of the Kodi API call will be redirected in a Home Assistant event: `kodi_call_method_result`.
+{% enddetails %}
 
-| Data attribute      | Optional | Description                                               |
-| ------------------- | -------- | --------------------------------------------------------- |
-| `entity_id`         | no       | Name(s) of the Kodi entities where to run the API method. |
-| `method`            | yes      | Name of the Kodi JSON-RPC API method to be called.        |
-| any other parameter | no       | Optional parameters for the Kodi API call.                |
+### Automation: Running a script when Kodi is turned off
 
-### Event triggering
+Customize what turning off Kodi does: when you turn off Kodi from Home Assistant, the Kodi device trigger starts this automation, which runs your turn-off script. This example uses the **Quit** script from [Turn off Kodi with API calls](#turn-off-kodi-with-api-calls); the other methods there work the same way.
 
-When calling the `kodi.call_method` action, if the Kodi JSON-RPC API returns data, when received by Home Assistant it will fire a `kodi_call_method_result` event on the event bus with the following `event_data`:
+- **Trigger**: Device
+  - **Device**: Your Kodi
+  - **Trigger**: Kodi turned off
+- **Action**: Your turn-off script (`script.kodi_quit`)
 
-```yaml
-entity_id: "<Kodi media_player entity_id>"
-result_ok: <boolean>
-input: <input parameters of the action>
-result: <data received from the Kodi API>
-```
+{% details "YAML example for running a script when Kodi is turned off" %}
 
-### Kodi turn on/off samples
+Replace `YOUR_KODI_DEVICE_ID` with the device ID of your Kodi, and the entity IDs with the ones of your Kodi media player and turn-off script. To find the device ID, go to {% my devices title="**Settings** > **Devices & services** > **Devices**" %} and select your Kodi: the device ID is the last part of the page address.
 
-The following scripts can be used in automations for turning on/off your Kodi instance; see [Turning on/off](#turning-onoff).  You could also simply use these sequences directly in the automations without creating scripts.
+<!-- textlint-disable terminology -->
+{% example %}
+automation: |
+  alias: "Kodi: turn off"
+  triggers:
+    - trigger: device
+      device_id: YOUR_KODI_DEVICE_ID
+      domain: kodi
+      entity_id: media_player.kodi
+      type: turn_off
+  actions:
+    - action: script.kodi_quit
+{% endexample %}
+<!-- textlint-enable terminology -->
 
-#### Turn on Kodi with Wake on LAN
+{% enddetails %}
+
+### Automation: Changing the receiver volume with Kodi keypresses
+
+Turn the volume of a receiver up or down when you press the volume keys on the keyboard or remote of your Kodi. This needs a Kodi keymap that sends the keypresses to Home Assistant, as described in [Keypress events](#keypress-events).
+
+- **Trigger**: Manual event received
+  - **Event type**: `kodi_keypress`
+  - **Event data**: `entity_id: media_player.kodi_livingroom`
+- **Action**: Choose
+  - **Option 1**: Template, which checks if the key is `volume_up`, then Turn up media player volume, with the target Receiver (`media_player.receiver`)
+  - **Option 2**: Template, which checks if the key is `volume_down`, then Turn down media player volume, with the target Receiver (`media_player.receiver`)
+- **Mode**: Parallel
+
+{% details "YAML example for changing the receiver volume with Kodi keypresses" %}
+
+Replace the entity IDs with the ones of your Kodi media player and receiver.
+
+{% example %}
+automation: |
+  alias: "Kodi keypress"
+  mode: parallel
+  triggers:
+    - trigger: event
+      event_type: kodi_keypress
+      event_data:
+        entity_id: media_player.kodi_livingroom
+  actions:
+    - choose:
+        - conditions:
+            - "{{ trigger.event.data.data.key == 'volume_up' }}"
+          sequence:
+            - action: media_player.volume_up
+              target:
+                entity_id: media_player.receiver
+        - conditions:
+            - "{{ trigger.event.data.data.key == 'volume_down' }}"
+          sequence:
+            - action: media_player.volume_down
+              target:
+                entity_id: media_player.receiver
+{% endexample %}
+
+{% enddetails %}
+
+## Controlling Kodi with scripts
+
+### Turning Kodi on/off examples
+
+The following scripts can be used in automations for turning on/off your Kodi instance; see the [Kodi automation examples](#kodi-automation-examples).  You can also use these sequences directly in the automations without creating scripts.
+
+#### Turning on Kodi with Wake on LAN
 
 With this configuration, when calling `media_player/turn_on` on the Kodi device, a _magic packet_ will be sent to the specified MAC address. To use this action, first you need to configure the [`wake_on_lan`](/integrations/wake_on_lan) integration in Home Assistant, which is achieved simply by adding `wake_on_lan:` to your {% term "`configuration.yaml`" %}.
 
@@ -186,7 +240,7 @@ script:
           method: System.Shutdown
 ```
 
-#### Turn on and off the TV with the Kodi JSON-CEC Add-on
+#### Turn on and off the TV with the Kodi JSON-CEC app
 
 For Kodi devices running 24/7 attached to a CEC capable TV (OSMC / OpenElec and systems alike running in Rasperry Pi's, for example), this configuration enables the optimal way to turn on/off the attached TV from Home Assistant while Kodi is always active and ready:
 
@@ -222,11 +276,9 @@ script:
 This example and the following requires to have the [script.json-cec](https://github.com/joshjowen/script.json-cec) plugin installed on your Kodi player. It'll also expose the endpoints standby, toggle and activate without authentication on your Kodi player. Use this with caution.
 {% endimportant %}
 
-### Kodi action samples
+### Kodi action samples (media player actions)
 
 #### Simple script to turn on the PVR in some channel as a time function
-
-{% raw %}
 
 ```yaml
 script:
@@ -259,11 +311,7 @@ script:
             {% endif %}
 ```
 
-{% endraw %}
-
 #### Simple script to play a smart playlist
-
-{% raw %}
 
 ```yaml
 script:
@@ -282,9 +330,7 @@ script:
           media_content_id: special://profile/playlists/video/feuerwehrmann_sam.xsp
 ```
 
-{% endraw %}
-
-#### Trigger a Kodi video library update
+### Triggering a Kodi video library update (Kodi action)
 
 ```yaml
 script:
@@ -424,35 +470,10 @@ data:
     key: volume_up
 ```
 
-A example of a automation to turn up/down the volume of a receiver using the event:
+To turn the volume of a receiver up or down with these events, see the [automation that changes the receiver volume with Kodi keypresses](#automation-changing-the-receiver-volume-with-kodi-keypresses).
 
-{% raw %}
+## Removing the integration
 
-```yaml
-alias: Kodi keypress
-mode: parallel
-max: 10
-triggers:
-  - trigger: event
-    event_type: kodi_keypress
-    event_data:
-      entity_id: media_player.kodi_livingroom
-actions:
-  - choose:
-      - conditions:
-          - condition: template
-            value_template: "{{trigger.event.data.data.key=='volume_up'}}"
-        sequence:
-          - action: media_player.volume_up
-            target:
-              entity_id: media_player.receiver
-      - conditions:
-          - condition: template
-            value_template: "{{trigger.event.data.data.key=='volume_down'}}"
-        sequence:
-          - action: media_player.volume_down
-            target:
-              entity_id: media_player.receiver
-```
+This integration follows standard integration removal. No extra steps are required.
 
-{% endraw %}
+{% include integrations/remove_device_service.md %}

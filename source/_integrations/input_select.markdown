@@ -1,23 +1,17 @@
 ---
-title: Input select
 description: Instructions on how to integrate the input select integration into Home Assistant.
-ha_category:
-  - Automation
-  - Helper
 ha_release: 0.13
-ha_quality_scale: internal
-ha_codeowners:
-  - '@home-assistant/core'
 ha_domain: input_select
-ha_integration_type: helper
 ---
 
-The **Input select** {% term integration %} allows the user to define a list of values that can be selected via the frontend and can be used within conditions of an automation. When a user selects a new item, a state transition event is generated. This state event can be used in an `automation` trigger.
+The **Input select** {% term integration %} lets you create a dropdown {% term helper %}: an entity that stores one value chosen from a list of options you define. Because the value is not tied to a physical device, you can use it as a selectable setting for your automations, scripts, and dashboards. For example, you can create a dropdown helper to pick who cooks today, choose a thermostat mode, or select a house scene.
 
-The preferred way to configure an input select is via the user interface at **{% my helpers title="Settings > Devices & services > Helpers" %}**. Click the add button and then choose the **{% my config_flow_start domain="input_select" title="Dropdown" %}** option.
+On a dashboard, a dropdown helper appears as a dropdown menu you can select from. Each time you select a new option, Home Assistant records a new {% term state %}, which you can use as a trigger or a condition in your automations. Your automations and scripts can also change the selected option, which makes a dropdown helper a convenient way to share a setting between the UI and your automations.
 
-To be able to add **Helpers** via the user interface you should have `default_config:` in your {% term "`configuration.yaml`" %}, it should already be there by default unless you removed it.
-If you removed `default_config:` from you configuration, you must add `input_select:` to your `configuration.yaml` first, then you can use the UI.
+## Creating a dropdown helper
+
+1. Go to {% my helpers title="**Settings** > **Devices & services** > **Helpers**" %}, and select **Create helper**.
+2. Select **{% my config_flow_start domain="input_select" title="Dropdown" %}**.
 
 Input selects can also be configured via {% term "`configuration.yaml`" %}:
 
@@ -67,39 +61,11 @@ input_select:
 Because YAML defines [booleans](https://yaml.org/type/bool.html) as equivalent, any variations of 'On', 'Yes', 'Y', 'Off', 'No', or 'N'  (regardless of case) used as option names will be replaced by True and False unless they are defined in quotation marks.
 {% endnote %}
 
-### Restore state
+## Restore state
 
-If you set a valid value for `initial` this integration will start with the state set to that value. Otherwise, it will restore the state it had prior to Home Assistant stopping.
+If you set a valid value for `initial` this integration will start with the state set to that value. Otherwise, it will restore the state it had before Home Assistant stopping.
 
-### Actions
-
-This integration provides three actions to modify the state of the `input_select`.
-
-| Action          | Data                        | Description                                           |
-| --------------- | --------------------------- | ----------------------------------------------------- |
-| `select_option` | `option`                    | This can be used to select a specific option.         |
-| `set_options`   | `options`<br>`entity_id(s)` | Set the options for specific `input_select` entities. |
-| `select_first`  |                             | Select the first option.                              |
-| `select_last`   |                             | Select the last option.                               |
-| `reload`        |                             | Reload `input_select` configuration                   |
-
-#### Action `input_select.select_next`
-
-Select the next option.
-
-| Data attribute | Optional | Description                                                         |
-| ---------------------- | -------- | ------------------------------------------------------------------- |
-| `cycle`                | yes      | Whether to cycle to the first value after the last. Default: `true` |
-
-#### Action `input_select.select_previous`
-
-Select the previous option.
-
-| Data attribute | Optional | Description                                                          |
-| ---------------------- | -------- | -------------------------------------------------------------------- |
-| `cycle`                | yes      | Whether to cycle to the last value before the first. Default: `true` |
-
-### Scenes
+## Scenes
 
 Specifying a target option in a [Scene](/integrations/scene/) is simple:
 
@@ -126,79 +92,131 @@ scene:
         state: Bob
 ```
 
+{% include integrations/triggers.md domain="select" %}
 
-## Automation examples
+{% include integrations/conditions.md domain="select" %}
 
-The following example shows the usage of the `input_select.select_option` action in an automation:
+{% include integrations/actions.md %}
 
-```yaml
-# Example configuration.yaml entry
-automation:
-  - alias: "example automation"
-    triggers:
-      - trigger: event
-        event_type: MY_CUSTOM_EVENT
-    actions:
-      - action: input_select.select_option
-        target:
-          entity_id: input_select.who_cooks
-        data:
-          option: "Paulus"
-```
+## Input select automation examples
 
-To dynamically set the `input_select` options you can call `input_select.set_options` in an automation:
+Use the dropdown helper actions to change the selected option or the list of options from an automation. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-```yaml
-# Example configuration.yaml entry
-automation:
-  - alias: "example automation"
-    triggers:
-      - trigger: event
-        event_type: MY_CUSTOM_EVENT
-    actions:
-      - action: input_select.set_options
-        target:
-          entity_id: input_select.who_cooks
-        data:
-          options: ["Item A", "Item B", "Item C"]
-```
+{% include docs/paste_yaml_tip.md %}
 
-Example of `input_select` being used in a bidirectional manner, both being set by and controlled by an MQTT action in an automation.
+### Automation: Selecting an option
 
-{% raw %}
+Select an option in a dropdown helper when a custom event is fired.
 
-```yaml
-# Example configuration.yaml entry using 'input_select' in an action in an automation
-   
-# Define input_select
-input_select:
-  thermostat_mode:
-    name: Thermostat Mode
-    options:
-      - "auto"
-      - "off"
-      - "cool"
-      - "heat"
-    icon: mdi:target
+- **Trigger**: Manual event received
+  - **Event type**: `MY_CUSTOM_EVENT`
+- **Action**: Select input select option
+  - **Target**: Who cooks (`input_select.who_cooks`)
+  - **Option**: `Paulus`
 
-# Automation.     
- # This automation script runs when a value is received via MQTT on retained topic: thermostatMode
- # It sets the value selector on the GUI. This selector also had its own automation when the value is changed.
-- alias: "Set Thermostat Mode Selector"
+{% details "YAML example for selecting an option" %}
+
+Replace `MY_CUSTOM_EVENT` with your event type, and the entity ID with the one of your dropdown helper.
+
+{% example %}
+automation: |
+  alias: "Select who cooks"
+  triggers:
+    - trigger: event
+      event_type: MY_CUSTOM_EVENT
+  actions:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.who_cooks
+      data:
+        option: "Paulus"
+{% endexample %}
+
+{% enddetails %}
+
+### Automation: Setting the options
+
+Change the list of options of a dropdown helper when a custom event is fired.
+
+- **Trigger**: Manual event received
+  - **Event type**: `MY_CUSTOM_EVENT`
+- **Action**: Set input select options
+  - **Target**: Who cooks (`input_select.who_cooks`)
+  - **Options**: `Item A`, `Item B`, and `Item C`
+
+{% details "YAML example for setting the options" %}
+
+Replace `MY_CUSTOM_EVENT` with your event type, and the entity ID with the one of your dropdown helper.
+
+{% example %}
+automation: |
+  alias: "Set the options of who cooks"
+  triggers:
+    - trigger: event
+      event_type: MY_CUSTOM_EVENT
+  actions:
+    - action: input_select.set_options
+      target:
+        entity_id: input_select.who_cooks
+      data:
+        options:
+          - "Item A"
+          - "Item B"
+          - "Item C"
+{% endexample %}
+
+{% enddetails %}
+
+### Automation: Setting a dropdown helper from MQTT
+
+Select the option received on the retained MQTT topic `thermostatMode`. Together with the next automation, the dropdown helper is both set by and controls the MQTT topic. The helper in this example is named **Thermostat Mode** and has the options `auto`, `off`, `cool`, and `heat`.
+
+- **Trigger**: MQTT
+  - **Topic**: `thermostatMode`
+- **Action**: Select input select option
+  - **Target**: Thermostat Mode (`input_select.thermostat_mode`)
+  - **Option**: The payload of the MQTT message, using the template from the YAML example
+
+{% details "YAML example for setting a dropdown helper from MQTT" %}
+
+Replace the entity ID with the one of your dropdown helper, and `thermostatMode` with your MQTT topic.
+
+<!-- textlint-disable terminology -->
+{% example %}
+automation: |
+  alias: "Set the thermostat mode selector from MQTT"
   triggers:
     - trigger: mqtt
       topic: "thermostatMode"
-   # entity_id: input_select.thermostat_mode
   actions:
     - action: input_select.select_option
       target:
         entity_id: input_select.thermostat_mode
       data:
         option: "{{ trigger.payload }}"
+{% endexample %}
+<!-- textlint-enable terminology -->
 
- # This automation script runs when the thermostat mode selector is changed.
- # It publishes its value to the same MQTT topic it is also subscribed to.
-- alias: "Set Thermostat Mode"
+{% enddetails %}
+
+### Automation: Publishing the selected option to MQTT
+
+When you change the selected option of the dropdown helper, publish it to the same MQTT topic that the previous automation subscribes to.
+
+- **Trigger**: State changed
+  - **Entity**: Thermostat Mode (`input_select.thermostat_mode`)
+- **Action**: Publish
+  - **Topic**: `thermostatMode`
+  - **Retain**: On
+  - **Payload**: The selected option, using the template from the YAML example
+
+{% details "YAML example for publishing the selected option to MQTT" %}
+
+Replace the entity ID with the one of your dropdown helper, and `thermostatMode` with your MQTT topic.
+
+{% example %}
+automation: |
+  alias: "Publish the thermostat mode to MQTT"
   triggers:
     - trigger: state
       entity_id: input_select.thermostat_mode
@@ -208,6 +226,24 @@ input_select:
         topic: "thermostatMode"
         retain: true
         payload: "{{ states('input_select.thermostat_mode') }}"
-```
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
+
+## Troubleshooting
+
+### The Dropdown helper option is missing from the user interface
+
+#### Symptom
+
+When you go to {% my helpers title="**Settings** > **Devices & services** > **Helpers**" %} to add a helper, the **Dropdown** option is not listed.
+
+#### Description
+
+Dropdown helpers are provided through [`default_config:`](/integrations/default_config/), which is part of your {% term "`configuration.yaml`" %} by default. If you removed `default_config:`, the option is no longer available.
+
+#### Resolution
+
+1. Add `input_select:` to your {% term "`configuration.yaml`" %}.
+2. Restart Home Assistant.
+3. After the restart, create your dropdown helpers from the user interface.

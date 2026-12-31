@@ -1,28 +1,10 @@
 ---
-title: Genius Hub
 description: Instructions on how to integrate a Genius Hub with Home Assistant.
-ha_category:
-  - Binary sensor
-  - Climate
-  - Sensor
-  - Switch
-  - Water heater
 ha_release: 0.92
-ha_iot_class: Local Polling
-ha_codeowners:
-  - '@manzanotti'
 ha_domain: geniushub
-ha_platforms:
-  - binary_sensor
-  - climate
-  - sensor
-  - switch
-  - water_heater
-ha_integration_type: integration
-ha_config_flow: true
 ---
 
-The `geniushub` integration links Home Assistant with your Genius Hub CH/DHW system, including its zones, devices, and issues.
+The **Genius Hub** {% term integration %} links Home Assistant with your Genius Hub CH/DHW system, including its zones, devices, and issues.
 
 It uses the [geniushub](https://pypi.org/project/geniushub-client/) client library, which provides data compatible with the v1 API that _may not_ exactly match that of the official Web App.
 
@@ -47,17 +29,11 @@ Each zone controlled by your Genius Hub will be exposed as either a:
 
 **Group** zones are not supported.
 
-Currently, there is no support for altering zone schedules, although entities can be switched to/from geniushub modes that utilize schedules.
+Currently, there is no support for altering zone schedules, although entities can be switched to/from geniushub modes that use schedules.
 
 There are limitations due to the differences between the Genius Hub and Home Assistant schemas (for example, Home Assistant has no **Footprint** mode) - use the actions below, for this functionality.
 
-### Action handlers
-
-Home Assistant is obligated to place restrictions upon integrations such as **geniushub** to maintain compatibility with other ecosystems (e.g.,  Google Home) and so not all of the **geniushub** functionality is available via the web UI. Some of this missing functionality is exposed via integration-specific actions:
-
-- `set_switch_override`: change the switches on time _for a specified duration_ (up to 24h),
-- `set_zone_override`: change the zone's setpoint _for a specified duration_ (up to 24h), and
-- `set_zone_mode`: change the zone's mode to one of `off`, `timer` or (if supported by the zone) `footprint`
+Not all Genius Hub functionality is available through the standard Home Assistant controls, so some of it is exposed through integration-specific actions. These let you change a zone's mode (including **Footprint** mode), override a zone's setpoint for a set duration, and override a switch for a set duration. For details, see the list of actions below.
 
 ### Climate and water heater entities
 
@@ -96,12 +72,34 @@ Such entities will report back their primary state and `assigned_zone`. If the H
 
 There are three `Sensor` entities that will indicate the number of **Errors**, **Warnings** and **Information** issues.
 
-Each such entity has a state attribute that will contain a list of any such issues which can be used in automations, etc. For example:
+Each such entity has a state attribute that will contain a list of any such issues, which can be used in automations. For examples, see the [Genius Hub automation examples](#genius-hub-automation-examples).
 
-{% raw %}
+{% include integrations/actions.md %}
 
-```yaml
-- alias: "GeniusHub Error Alerts"
+## Genius Hub automation examples
+
+Use the Genius Hub issue sensors and binary sensors to keep an eye on your heating. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Send an alert on Genius Hub errors
+
+Send a notification with the list of errors when the Genius Hub reports one or more errors.
+
+- **Trigger**: Numeric state crossed threshold
+  - **Entity**: Errors (`sensor.geniushub_errors`)
+  - **Above**: `0`
+- **Action**: Send a notification with pushbullet_notifier
+  - **Title**: `Genius Hub has errors`
+  - **Message**: The number and list of errors, using the template from the YAML example
+
+{% details "YAML example for a Genius Hub error alert" %}
+
+Replace `notify.pushbullet_notifier` with your own notify action.
+
+{% example %}
+automation: |
+  alias: "Genius Hub error alerts"
   triggers:
     - trigger: numeric_state
       entity_id: sensor.geniushub_errors
@@ -110,32 +108,44 @@ Each such entity has a state attribute that will contain a list of any such issu
     - action: notify.pushbullet_notifier
       data:
         title: "Genius Hub has errors"
-        message: >-
-          Genius Hub has the following {{ states('sensor.geniushub_errors') }} errors:
+        message: >
+          Genius Hub has the following
+          {{ states('sensor.geniushub_errors') }} errors:
           {{ state_attr('sensor.geniushub_errors', 'error_list') }}
-```
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
-This alert may be useful to see if the CH is being turned on whilst you're on a holiday!
+### Automation: Send an alert when the central heating changes state
 
-{% raw %}
+This alert may be useful to see if the CH is being turned on while you're on a holiday!
 
-```yaml
-- alias: "GeniusHub CH State Change Alert"
+- **Trigger**: State changed
+  - **Entity**: Your receiver (`binary_sensor.dual_channel_receiver_2_1`)
+- **Action**: Send a notification with pushbullet_notifier
+  - **Title**: `Warning: CH state change!`
+  - **Message**: The old and new state, using the template from the YAML example
+
+{% details "YAML example for a central heating state change alert" %}
+
+Replace the entity ID with the one of your receiver, and `notify.pushbullet_notifier` with your own notify action.
+
+{% example %}
+automation: |
+  alias: "Genius Hub CH state change alert"
   triggers:
     - trigger: state
       entity_id: binary_sensor.dual_channel_receiver_2_1
   actions:
     - action: notify.pushbullet_notifier
       data:
-        title: "Warning: CH State Change!"
-        message: >-
+        title: "Warning: CH state change!"
+        message: >
           {{ trigger.to_state.attributes.friendly_name }} has changed
           from {{ trigger.from_state.state }} to {{ trigger.to_state.state }}.
-```
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
 ## State attributes
 
@@ -169,22 +179,14 @@ Many zone/device properties are available via the corresponding entity's state a
 }
 ```
 
-This data can be accessed in automations, etc. via a value template. For example:
-
-{% raw %}
+This data can be accessed in automations and so on via a value template. For example:
 
 ```yaml
 value_template: "{{ state_attr('water_heater.genius_zone_2', 'status').override.setpoint }}"
 ```
 
-{% endraw %}
-
 In the specific case of **Radiator** zones with room sensors:
-
-{% raw %}
 
 ```yaml
 value_template: "{{ state_attr('climate.genius_zone_12', 'status').occupied }}"
 ```
-
-{% endraw %}

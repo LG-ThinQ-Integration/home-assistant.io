@@ -1,25 +1,10 @@
 ---
-title: NETGEAR LTE
 description: Instructions on how to integrate your NETGEAR LTE modem within Home Assistant.
 ha_release: 0.72
-ha_category:
-  - Binary sensor
-  - Network
-  - Notifications
-  - Sensor
-ha_iot_class: Local Polling
-ha_config_flow: true
 ha_domain: netgear_lte
-ha_platforms:
-  - binary_sensor
-  - notify
-  - sensor
-ha_codeowners:
-  - '@tkdrob'
-ha_integration_type: integration
 ---
 
-The NETGEAR LTE integration for Home Assistant allows you to observe and control [NETGEAR LTE modems](https://www.netgear.com/home/mobile-wifi/lte-modems/).
+The **NETGEAR LTE** {% term integration %} for Home Assistant allows you to observe and control [NETGEAR LTE modems](https://www.netgear.com/home/mobile-wifi/lte-modems/).
 
 There is currently support for the following device types within Home Assistant:
 
@@ -27,7 +12,7 @@ There is currently support for the following device types within Home Assistant:
 - Sensors
 - Binary sensors
 
-The integration supports sending notifications with SMS, reporting incoming SMS with events and reporting the modem and connection state in a number of sensors and binary sensors.
+The integration supports sending notifications with SMS, reporting incoming SMS with events and reporting the modem and connection state in several sensors and binary sensors.
 
 {% note %}
 Splitting of long SMS messages is not supported so notifications can contain a maximum of 70 characters. Simple messages using the reduced GSM-7 alphabet can contain up to 160 characters. Most emojis are not supported.
@@ -52,63 +37,41 @@ Messages arriving in the modem inbox are sent as events of type `netgear_lte_sms
 | `from`               | The sender of the message.
 | `message`            | The SMS message content.
 
-## Actions
+{% include integrations/actions.md %}
 
-### Action `netgear_lte.connect_lte`
+## NETGEAR LTE automation examples
 
-This action asks the modem to establish its LTE connection, useful if the modem does not autoconnect.
+Use the SMS events to act on messages that arrive at your modem. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
 
-| Data attribute | Optional | Description |
-| ---------------------- | -------- | ----------- |
-| `host`                 | yes      | The modem that should connect (optional when just one modem is configured).
+{% include docs/paste_yaml_tip.md %}
 
-### Action `netgear_lte.disconnect_lte`
+### Automation: Processing incoming SMS messages
 
-This action asks the modem to close its LTE connection.
+Process incoming SMS messages with the [Conversation](/integrations/conversation/) integration, and then delete the message from the inbox.
 
-| Data attribute | Optional | Description |
-| ---------------------- | -------- | ----------- |
-| `host`                 | yes      | The modem that should disconnect (optional when just one modem is configured).
+- **Trigger**: Manual event received
+  - **Event type**: `netgear_lte_sms`
+- **Action**: Process conversation
+  - **Text**: The message, using the template from the YAML example
+- **Action**: Delete SMS
+  - **Host** and **SMS ID**: The templates from the YAML example
 
-### Action `netgear_lte.delete_sms`
+{% details "YAML example for processing incoming SMS messages" %}
 
-The integration makes an action available to delete messages from the modem inbox. This can be used to clean up after incoming SMS events.
+{% example %}
+automation: |
+  alias: "SMS conversation"
+  triggers:
+    - trigger: event
+      event_type: netgear_lte_sms
+  actions:
+    - action: conversation.process
+      data:
+        text: "{{ trigger.event.data.message }}"
+    - action: netgear_lte.delete_sms
+      data:
+        host: "{{ trigger.event.data.host }}"
+        sms_id: "{{ trigger.event.data.sms_id }}"
+{% endexample %}
 
-| Data attribute | Optional | Description |
-| ---------------------- | -------- | ----------- |
-| `host`                 | yes      | The modem that should have a message deleted (optional when just one modem is configured).
-| `sms_id`               | no       | Integer or list of integers with inbox IDs of messages to delete.
-
-### Action `netgear_lte.set_option`
-
-This action can set modem configuration options (otherwise available in the modem web UI).
-
-| Data attribute | Optional | Description |
-| ---------------------- | -------- | ----------- |
-| `host`                 | yes      | The modem to set options on (optional when just one modem is configured).
-| `autoconnect`          | yes      | Autoconnect value: `never`/`home`/`always`, with `home` meaning "not roaming".
-| `failover`             | yes      | Failover mode: `wire` (wired connection only), `mobile` (mobile connection only), `auto` (wired connection with failover to mobile connection).
-
-## Examples
-
-The following automation example processes incoming SMS messages with the [Conversation](/integrations/conversation/) integration and then deletes the message from the inbox.
-
-{% raw %}
-
-```yaml
-automation:
-  - alias: "SMS conversation"
-    triggers:
-      - trigger: event
-        event_type: netgear_lte_sms
-    actions:
-      - action: conversation.process
-        data:
-          text: "{{ trigger.event.data.message }}"
-      - action: netgear_lte.delete_sms
-        data:
-          host: "{{ trigger.event.data.host }}"
-          sms_id: "{{ trigger.event.data.sms_id }}"
-```
-
-{% endraw %}
+{% enddetails %}

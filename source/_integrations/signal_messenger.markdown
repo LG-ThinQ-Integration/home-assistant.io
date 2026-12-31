@@ -1,34 +1,22 @@
 ---
-title: Signal Messenger
 description: Instructions on how to integrate Signal Messenger within Home Assistant.
-ha_category:
-  - Notifications
-ha_iot_class: Cloud Push
 ha_release: 0.104
-ha_codeowners:
-  - '@bbernhard'
 ha_domain: signal_messenger
-ha_platforms:
-  - notify
-ha_integration_type: integration
 related:
   - docs: /docs/configuration/
     title: Configuration file
-ha_quality_scale: legacy
 ---
 
-The `signal_messenger` {% term integration %} uses the [Signal Messenger REST API](https://github.com/bbernhard/signal-cli-rest-api) to deliver notifications from Home Assistant to your Android or iOS device.
+The **Signal Messenger** {% term integration %} uses the [Signal Messenger REST API](https://github.com/bbernhard/signal-cli-rest-api) to deliver notifications from Home Assistant to your Android or iOS device.
 
 ## Setup
- 
+
 The requirements are:
 
-- You need to set up the Signal Messenger REST API. 
-- You need a spare phone number to register with the Signal Messenger service. 
+- You need to set up the Signal Messenger REST API.
+- You need a spare phone number to register with the Signal Messenger service.
 
-
-Please follow those [instructions](https://github.com/bbernhard/signal-cli-rest-api/blob/master/doc/HOMEASSISTANT.md), to set up the Signal Messenger REST API. 
-
+Please follow those [instructions](https://github.com/bbernhard/signal-cli-rest-api/blob/master/doc/HOMEASSISTANT.md), to set up the Signal Messenger REST API.
 
 ## Configuration
 
@@ -42,11 +30,14 @@ notify:
     platform: signal_messenger
     url: "http://127.0.0.1:8080" # the URL where the Signal Messenger REST API is listening 
     number: "YOUR_PHONE_NUMBER" # the sender number
-    recipients: # one or more recipients
+    recipients: # one or more default recipients (can be overwritten per message)
       - "RECIPIENT1"
 ```
 
-Both phone numbers and Signal Messenger groups can be added to the `recipients`list. However, it's not possible to mix phone numbers and Signal Messenger groups in a single notifier. If you would like to send messages to individual phone numbers and Signal Messenger groups, separate notifiers need to be created.
+Both phone numbers and Signal Messenger groups can be added to the default `recipients` list.
+However, it's not possible to mix phone numbers and Signal Messenger groups in a single notifier.
+If you would like to have individual phone numbers and Signal Messenger groups in the default `recipients` list,
+separate notifiers need to be created.
 
 To obtain the Signal Messenger group ids, follow [this guide]( https://github.com/bbernhard/signal-cli-rest-api/blob/master/doc/HOMEASSISTANT.md).
 
@@ -57,7 +48,7 @@ name:
   type: string
   default: notify
 url:
-  description: The URL where the Signal Messenger REST API listens for incoming requests. 
+  description: The URL where the Signal Messenger REST API listens for incoming requests.
   required: true
   type: string
 number:
@@ -65,9 +56,11 @@ number:
   required: true
   type: string
 recipients:
-  description: A list of recipients (either phone numbers or Signal Messenger group ids).
+  description: A list of default recipients (either phone numbers or Signal Messenger group ids). It can be overwritten for individual messages.
   required: true
-  type: string
+  type: list
+  items:
+    type: string
 {% endconfiguration %}
 
 
@@ -85,14 +78,21 @@ actions:
   - action: notify.NOTIFIER_NAME
     data:
       message: "That's an example that sends a simple text message to the recipients specified in the configuration.yaml. If text mode is 'styled', you can use *italic*, **bold** or ~strikethrough~ ."
-      ## Optional
+      # optional: custom recipients list
+      target:
+        - '+4917011111111'
+      # optional: formatted mode
       data:
         text_mode: styled
 ```
 
-| Attribute   | Optional | Default |Description                                                                                                                                                                                          |
-| ----------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text_mode` | *optional* | normal | Accepted values are `normal` or `styled`. If set to `styled`, additional text formatting is enabled (*`*italic*`*, **`**bold**`**, and ~~`~strikethrough~`~~). |
+| Attribute | Optional   | Default                                         | Description                                                                                                       |
+|-----------|------------|-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| target    | *optional* | as configured via `recipients` for the `notify` | a list of strings, containing either fully qualified phone numbers (including country prefix) or Signal group IDs |
+
+| Data Attribute | Optional | Default |Description                                                                                                                                                                                          |
+|----------------| -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text_mode`    | *optional* | normal | Accepted values are `normal` or `styled`. If set to `styled`, additional text formatting is enabled (*`*italic*`*, **`**bold**`**, and ~~`~strikethrough~`~~). |
 
 #### Text message with an attachment
 
@@ -146,7 +146,7 @@ actions:
 
 You can use the Signal Messenger REST API as a Home Assistant trigger. In this example, we will make a simple chatbot. If you write anything to your Signal account linked to Signal Messenger REST API, the automation gets triggered, with the condition that the number (attribute source) is correct, to take action by sending a Signal notification back with a "Message received!".
 
-To accomplish this, make sure the addon's `mode` parameter is set to `native` or `normal`, and edit the configuration of Home Assistant, adding a [RESTful resource](/integrations/rest/) as follows:
+To accomplish this, make sure the `mode` parameter of the Signal Messenger REST API is set to `native` or `normal`, and edit the configuration of Home Assistant, adding a [RESTful resource](/integrations/rest/) as follows:
 
 ```yaml
 - resource: "http://127.0.0.1:8080/v1/receive/<number>"
@@ -154,29 +154,17 @@ To accomplish this, make sure the addon's `mode` parameter is set to `native` or
     Content-Type: application/json
   sensor:
     - name: "Signal message received"
-      value_template: "{{ value_json[0].envelope.dataMessage.message }}" #this will fetch the message
+      # Fetches the text of the message
+      value_template: "{{ value_json[0].envelope.dataMessage.message }}"
       json_attributes_path: $[0].envelope
       json_attributes:
-        - source #using attributes you can get additional information, in this case, the phone number.
+        # Adds the phone number of the sender as an attribute
+        - source
   ```
 
-You can create an automation as follows:
+Then create an automation that uses this sensor, like the [automation that replies to Signal messages](#automation-replying-to-signal-messages).
 
-```yaml
-...
-triggers:
-  - trigger: state
-    entity_id:
-      - sensor.signal_message_received
-    attribute: source
-    to: "<yournumber>"
-actions:
-  - action: notify.signal
-    data:
-      message: "Message received!"
-```
-
-**NOTE** If the parameter `mode` is set to `json-rpc`, then you can use [signal-api-receiver](https://github.com/kalbasit/signal-api-receiver) to receive from Signal as follows:
+If the `mode` parameter of the Signal Messenger REST API is set to `json-rpc`, then you can use [signal-api-receiver](https://github.com/kalbasit/signal-api-receiver) in the configuration of Home Assistant to receive from Signal as follows:
 
 ```yaml
 - resource: "http://127.0.0.1:8105/receive/pop"
@@ -192,3 +180,40 @@ actions:
         - sourceDevice
         - timestamp
 ```
+
+## Signal Messenger automation examples
+
+Use the Signal Messenger notifier and the messages you receive to chat with Home Assistant. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Replying to Signal messages
+
+Send a "Message received!" reply when you send a message from your phone number to the Signal account linked to the Signal Messenger REST API. This example uses the **Signal message received** sensor from [Sending messages to Signal to trigger events](#sending-messages-to-signal-to-trigger-events).
+
+- **Trigger**: State changed
+  - **Entity**: Signal message received (`sensor.signal_message_received`)
+  - **Attribute**: Source
+  - **To**: `YOUR_PHONE_NUMBER`
+- **Action**: Send a notification with signal
+  - **Message**: `Message received!`
+
+{% details "YAML example for replying to Signal messages" %}
+
+Replace `YOUR_PHONE_NUMBER` with your phone number, including the country code, and `notify.signal` with the action of your Signal Messenger notifier.
+
+{% example %}
+automation: |
+  alias: "Reply to Signal messages"
+  triggers:
+    - trigger: state
+      entity_id: sensor.signal_message_received
+      attribute: source
+      to: "YOUR_PHONE_NUMBER"
+  actions:
+    - action: notify.signal
+      data:
+        message: "Message received!"
+{% endexample %}
+
+{% enddetails %}

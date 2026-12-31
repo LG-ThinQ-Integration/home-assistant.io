@@ -1,23 +1,13 @@
 ---
-title: Panasonic Viera
 description: Instructions on how to integrate a Panasonic Viera TV with Home Assistant.
-ha_category:
-  - Media player
-  - Remote
 ha_release: 0.17
-ha_iot_class: Local Polling
 ha_domain: panasonic_viera
-ha_config_flow: true
-ha_platforms:
-  - media_player
-  - remote
-ha_integration_type: integration
 related:
   - docs: /docs/configuration/
     title: Configuration file
 ---
 
-The Panasonic Viera {% term integration %} allows you to control a Panasonic Viera TV.
+The **Panasonic Viera** {% term integration %} allows you to control a Panasonic Viera TV.
 
 There is currently support for the following device types within Home Assistant:
 
@@ -67,19 +57,23 @@ When you restart Home Assistant, make sure the TV is turned on and connected to 
 
 ### Example `turn_on_action`
 
-This example uses a `turn_on_action`, to turn on the TV using a magic wake on
-LAN packet. This example requires the [Wake on LAN](/integrations/wake_on_lan)
-integration to be set up.
+This example sets up two TVs. Each TV is a separate list item with its own
+settings. The living room TV uses a `turn_on_action` to turn on the TV using a
+magic wake on LAN packet. This example requires the
+[Wake on LAN](/integrations/wake_on_lan) integration to be set up. The bedroom
+TV has no `turn_on_action`, so a power key signal is sent to it instead.
 
 ```yaml
-# Example turn_on_action configuration.yaml entry with Wake-on-LAN
+# Example configuration.yaml entry with two TVs and a Wake-on-LAN turn_on_action
 panasonic_viera:
-  host: YOUR_TV_IP
-  name: Living Room TV
-  turn_on_action:
-    - action: wake_on_lan.send_magic_packet
-      data:
-        mac: "AA:BB:CC:DD:99:1A"
+  - host: LIVING_ROOM_TV_IP
+    name: Living Room TV
+    turn_on_action:
+      - action: wake_on_lan.send_magic_packet
+        data:
+          mac: "AA:BB:CC:DD:99:1A"
+  - host: BEDROOM_TV_IP
+    name: Bedroom TV
 ```
 
 ### Example `play_media` script
@@ -140,7 +134,9 @@ The list with all known valid keys can be found [here](https://github.com/floria
 - TX-40DX600
 - TX-40DX700B
 - TX-42AS650
+- TX-48JZ980E
 - TX-49DX650B
+- TX-49FXW654
 - TX-50DX700B
 - TX-55ASM655
 - TX-55ASW654
@@ -158,9 +154,11 @@ The list with all known valid keys can be found [here](https://github.com/floria
 - TX-65CX800E
 - TX-65EXW784
 - TX-65FX720W
+- TX-65GZ1000E
 - TX-L42ET50
+- TX-L42EW6 (can't power on)
 - TX-L47ET60E (can't power on)
-- TX LF37E30 (can't power on)
+- TX-LF37E30 (can't power on)
 - TX-P42STW50
 - TX-P42VT30E
 - TX-P50GT30Y

@@ -1,118 +1,85 @@
 ---
-title: Shopping list
-description: Instructions on how to integrate a Shopping list into Home Assistant using Intent.
-ha_category:
-  - Intent
-  - To-do list
+description: Keep a shopping list in Home Assistant, and add items from a dashboard, with your voice, or from an automation.
 ha_release: '0.50'
-ha_config_flow: true
-ha_quality_scale: internal
-ha_iot_class: Local Push
 ha_domain: shopping_list
-ha_integration_type: integration
-ha_platforms:
-  - todo
 ---
 
-The **Shopping list** {% term integration %} allows you to keep track of shopping list items.
+The **Shopping list** {% term integration %} keeps a shopping list in Home Assistant.
+During onboarding, Home Assistant sets it up for you.
+The list is a to-do {% term entity %} called **Shopping list**.
 
-Your shopping list will be accessible from the sidebar, and you can optionally add the [To-do list card](/dashboards/todo-list/) to your dashboard. With the [conversation integration](/integrations/conversation/), you can add items to your shopping list using voice commands like "Add eggs to my shopping list."
+You find the list on the **To-do lists** dashboard in the sidebar.
+To show it on another dashboard, add a [To-do list card](/dashboards/todo-list/).
+With [Assist](/voice_control/), you can add items with your voice.
+For example, say "Add eggs to my shopping list."
+
+The Shopping list integration has one list, and you can set it up only once.
+For more lists, add the [Local to-do](/integrations/local_todo/) integration, once for each list.
 
 {% include integrations/config_flow.md %}
 
-## Actions
-
-You can add or remove items from your shopping list by using the following actions.
-
-### Action `shopping_list.add_item`
-
-Add an item to the shopping list.
-
-| Data attribute | Optional | Description                              |
-| ---------------------- | -------- | ---------------------------------------- |
-| `name`                 | no       | Name of the item to add. Example: "Milk" |
-
-### Action `shopping_list.remove_item`
-
-Remove the first item with matching name from the shopping list.
-
-| Data attribute | Optional | Description                                 |
-| ---------------------- | -------- | ------------------------------------------- |
-| `name`                 | no       | Name of the item to remove. Example: "Milk" |
-
-### Action `shopping_list.complete_item`
-
-Mark the first item with matching name as completed in the shopping list. It does not remove the item.
-
-| Data attribute | Optional | Description                                            |
-| ---------------------- | -------- | ------------------------------------------------------ |
-| `name`                 | no       | Name of the item to mark as completed. Example: "Milk" |
-
-### Action `shopping_list.incomplete_item`
-
-Mark the first item with matching name as incomplete in the shopping list.
-
-| Data attribute | Optional | Description                                             |
-| ---------------------- | -------- | ------------------------------------------------------- |
-| `name`                 | no       | Name of the item to mark as incomplete. Example: "Milk" |
-
-### Action `shopping_list.complete_all`
-
-Mark all items as completed in the shopping list (without removing them from the list).
-
-### Action `shopping_list.incomplete_all`
-
-Mark all items as incomplete in the shopping list.
-
-### Action `shopping_list.clear_completed_items`
-
-Clear completed items from the shopping list.
-
-### Action `shopping_list.sort`
-
-Sort all items by name in the shopping list.
-
-| Data attribute | Optional | Description                                                         |
-| ---------------------- | -------- | ------------------------------------------------------------------- |
-| `reverse`              | yes      | Whether to sort in reverse (_descending_) order. (default: `False`) |
+{% include integrations/actions.md %}
 
 ## Using in automations
 
-A `shopping_list_updated` event is triggered when items in the list are modified, with the following data payload attached to it. This can be used to trigger automations such as sending a push notification when someone adds an item to the shopping list, which when clicked, will open the list.
+Home Assistant fires a `shopping_list_updated` event when the list or an item on it changes.
+An automation can react to this event.
+For example, the [automation that notifies you about new items](#automation-notifying-when-an-item-is-added) sends a notification when someone adds an item to the list.
 
-| Data payload attribute | Description                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `action`               | What action was taken on the item. Either `add` for a new item being added, `update` for an item being updated, or `remove` for an item being removed. |
-| `item`                 | A dictionary containing details of the item that was updated.                                                                                          |
-| `item.id`              | A unique ID for this item                                                                                                                              |
-| `item.name`            | The text attached to the item, for example `Milk`                                                                                                      |
-| `item.complete`        | A boolean indicated whether the item has been marked as complete.                                                                                      |
+The event has the following data:
 
-{% raw %}
+- `action`: What changed. It has one of the following values:
+  - `add`: A new item is added.
+  - `update`: An item is updated (unless using the `shopping_list.complete_item` action, or one of the whole list actions).
+  - `complete`: An item is completed (using the `shopping_list.complete_item` action only).
+  - `remove`: An item is removed.
+  - `clear`: The completed items are removed from the list.
+  - `sorted`: The items are sorted by name.
+  - `reorder`: An item is moved to another place in the list.
+  - `update_list`: All items are updated, for example with the `shopping_list.complete_all` or `shopping_list.incomplete_all` actions.
+- `item`: The item that changed. For the `clear`, `sorted`, `reorder`, and `update_list` actions, the event has no item. The item has the following data:
+  - `item.id`: The unique ID of the item.
+  - `item.name`: The text of the item, for example `Milk`.
+  - `item.complete`: `true` if the item is marked as complete, otherwise `false`.
 
-```yaml
-alias: "Notify on new shopping list item"
-triggers:
-  - trigger: event
-    event_type: shopping_list_updated
-    event_data:
-      action: "add"
-actions:
-  - action: notify.notify
-    data:
-      message: "{{ trigger.event.data.item.name }} has been added to the shopping list"
+## Shopping list automation examples
+
+Use the `shopping_list_updated` event to react to changes to your shopping list. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Notifying when an item is added
+
+Send a notification to your phone when someone adds an item to the shopping list. When you select the notification in the [Home Assistant Companion app](https://companion.home-assistant.io/), it opens the list.
+
+- **Trigger**: Manual event received
+  - **Event type**: `shopping_list_updated`
+  - **Event data**: `action: add`
+- **Action**: Send a notification via mobile_app_your_phone
+  - **Message**: The name of the item, using the template from the YAML example
+  - **Data**: `clickAction` and `url`, which open the shopping list
+
+{% details "YAML example for a notification when an item is added" %}
+
+Replace `notify.mobile_app_your_phone` with the notification action of your phone.
+
+{% example %}
+automation: |
+  alias: "Notify on new shopping list item"
+  triggers:
+    - trigger: event
+      event_type: shopping_list_updated
+      event_data:
+        action: "add"
+  actions:
+    - action: notify.mobile_app_your_phone
       data:
-        clickAction: "/shopping-list"
-        url: "/shopping-list"
-```
+        message: >
+          {{ trigger.event.data.item.name }} has been added to the shopping
+          list.
+        data:
+          clickAction: "/todo?entity_id=todo.shopping_list"
+          url: "/todo?entity_id=todo.shopping_list"
+{% endexample %}
 
-{% endraw %}
-
-You can also trigger an automation when a `shopping_list_updated` event was triggered by any of the following actions:
-
-- `clear`: A completed item was cleared from the list.
-- `sorted`: The items in the list were sorted by name.
-- `reorder`: An item has been reordered in the list.
-- `update_list`: All items have been updated.
-
-In these cases, the event does not return a list item.
+{% enddetails %}

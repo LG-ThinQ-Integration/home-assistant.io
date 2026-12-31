@@ -1,23 +1,10 @@
 ---
-title: motionEye
 description: Instructions on how to integrate motionEye into Home Assistant.
-ha_category:
-  - Camera
-  - Media source
 ha_release: 2021.5
-ha_iot_class: Local Polling
 ha_domain: motioneye
-ha_codeowners:
-  - '@dermotduffy'
-ha_config_flow: true
-ha_platforms:
-  - camera
-  - sensor
-  - switch
-ha_integration_type: integration
 ---
 
-The motionEye integration allows you to integrate your
+The **motionEye** {% term integration %} allows you to integrate your
 [motionEye](https://github.com/motioneye-project/motioneye) server into Home Assistant. motionEye
 is an open source web-frontend for the motion daemon, used to centralize the management
 and visualization of multiple types of cameras.
@@ -45,7 +32,7 @@ Configure motionEye webhooks to report events to Home Assistant:
 Overwrite unrecognized webhooks:
   description: Whether or not to overwrite webhooks that are already configured and are not recognized as belonging to this integration (webhooks are deemed to belong to this integration if they contain `src=hass-motioneye` in the query string).
 Stream URL template:
-  description: A [jinja2](https://jinja.palletsprojects.com/) template that is used to override the standard MJPEG stream URL (e.g. for use with reverse proxies). See [Camera MJPEG Streams](#streams) below. This option is only shown to users who have [advanced mode](https://www.home-assistant.io/blog/2019/07/17/release-96/#advanced-mode) enabled.
+  description: A [jinja2](https://jinja.palletsprojects.com/) template that is used to override the standard MJPEG stream URL (e.g. for use with reverse proxies). See [Camera MJPEG Streams](#streams) below.
 {% endconfiguration_basic %}
 
 ## Usage
@@ -68,7 +55,7 @@ Stream URL template:
 #### Camera MJPEG Streams
 
 In order for the MJPEG streams to function they need to be accessible at
-`<motioneyehost>:<streaming port>`, i.e. Home Assistant will directly connect to the streaming port
+`<motioneyehost>:<streaming port>`, that is, Home Assistant will directly connect to the streaming port
 that is configured in the `motionEye` UI (under `Video Streaming`) on the host that the
 motionEye integration is configured to use.
 
@@ -135,8 +122,8 @@ in automations (etc).
 - For file storage events, the integration will automatically add
   `media_content_id` (an identifier that can be used to play the media in a
   Home Assistant media player) and `file_url` (a raw URL to the media). See
-  [example automation](#automation-movies) below for an illustration of how
-  this can be used.
+  the [automation that plays stored movies](#automation-playing-stored-movies-on-a-tv)
+  for an illustration of how this can be used.
 - `file_type` will be less than 8 if the media stored is an image, otherwise,
   it is a movie/video. See [the motion
   source](https://github.com/Motion-Project/motion/blob/master/src/motion.h#L177)
@@ -211,66 +198,7 @@ in automations (etc).
 }
 ```
 
-## Actions
-
-All actions accept either an `entity_id` or `device_id`.
-
-### motioneye.snapshot
-
-Trigger a camera snapshot (e.g. saving an image to disk).
-
-Parameters:
-
-| Parameter               | Description                                           |
-| ----------------------- | ----------------------------------------------------- |
-| `entity_id` `device_id` | An entity id or device id to trigger the snapshot on. |
-
-Note: This is a thin wrapper on the [`motioneye.action` call](#action).
-
-<a name="action"></a>
-
-### motioneye.action
-
-Trigger a motionEye action (see [motionEye Action Buttons](https://github.com/ccrisan/motioneye/wiki/Action-Buttons)).
-
-Parameters:
-
-| Parameter               | Description                                                                                                                                                                                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity_id` `device_id` | An entity id or device id to trigger the action on.                                                                                                                                                                                                      |
-| `action`                | A string representing the motionEye action to trigger. One of `snapshot`, `lock`, `unlock`, `light_on`, `light_off`, `alarm_on`, `alarm_off`, `up`, `right`, `down`, `left`, `zoom_in`, `zoom_out`, `preset1`-`preset9`, `record_start` or `record_stop` |
-
-**Note**: `record_start` and `record_stop` action are only partially implemented in motionEye itself and thus do not function as would be expected at this time ([relevant code](https://github.com/ccrisan/motioneye/blob/dev/motioneye/handlers.py#L1741)).
-
-### motioneye.set_text_overlay
-
-Set the text overlay for a camera.
-
-Parameters:
-
-| Parameter                              | Description                                                                                                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity_id` `device_id`                | An entity id or device id to set the text overlay on.                                                                                                                       |
-| `left_text` `right_text`               | One of `timestamp`, `camera-name`, `custom-text` or `disabled` to show a timestamp, the  name of the camera, custom text or nothing at all, on the left or right-hand side. |
-| `custom_left_text` `custom_right_text` | Custom text to show on the left or right, if the `custom-text` value is selected.                                                                                           |
-
-**Note**:
-
-- Calling this action triggers a reset of the motionEye cameras which will pause the
-  stream / recordings / motion detection (etc).
-- Ensure the `Text Overlay` switch is turned on to actually display the configured text overlays.
-
-#### Example:
-
-```yaml
-action: motioneye.set_text_overlay
-data:
-  left_text: timestamp
-  right_text: custom-text
-  custom_right_text: "Alarm armed"
-target:
-  entity_id: camera.office
-```
+{% include integrations/actions.md %}
 
 ## Media Browsing
 
@@ -279,7 +207,7 @@ Browser".
 
 ### Manually Configured Root Directories
 
-Whilst this integration allows drilling down into the media for each camera separately,
+While this integration allows drilling down into the media for each camera separately,
 underneath motionEye is using the directory structure to associate media items to each
 individual camera. Thus if multiple cameras are manually configured to share the same
 root directory, motionEye will return the _combination_ of the media items when any one
@@ -332,15 +260,31 @@ A dashboard card with icons that will call the `action` action to send action co
             entity_id: camera.living_room
 ```
 
-## Example Automations
+## motionEye automation examples
 
-### Set text overlay when alarm is armed
+Use the motionEye actions and events to show information on your cameras and play stored media. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-A simple automation to set text overlay indicating the alarm armed status. Text overlay
-must be switched on for this automation to work (controllable via `switch.<name>_text_overlay`).
+{% include docs/paste_yaml_tip.md %}
 
-```yaml
-- alias: "Set camera text overlay to armed"
+### Automation: Showing on the camera that the alarm is armed
+
+Show `Alarm is ARMED` as text on the camera when the alarm is armed away. The text overlay must be turned on for this to work, with the Text overlay switch of your camera (`switch.living_room_text_overlay`).
+
+- **Trigger**: State changed
+  - **Entity**: Your alarm (`alarm_control_panel.home_alarm`)
+  - **To**: Armed away
+- **Action**: Set text overlay
+  - **Target**: Living room (`camera.living_room`)
+  - **Left text overlay**: `custom-text`
+  - **Left custom text**: `Alarm is ARMED`
+
+{% details "YAML example for showing on the camera that the alarm is armed" %}
+
+Replace the entity IDs with the ones of your alarm control panel and motionEye camera.
+
+{% example %}
+automation: |
+  alias: "Set camera text overlay to armed"
   triggers:
     - trigger: state
       entity_id: alarm_control_panel.home_alarm
@@ -352,8 +296,29 @@ must be switched on for this automation to work (controllable via `switch.<name>
       data:
         left_text: custom-text
         custom_left_text: "Alarm is ARMED"
+{% endexample %}
 
-- alias: "Set camera text overlay to disarmed"
+{% enddetails %}
+
+### Automation: Showing on the camera that the alarm is disarmed
+
+Show `Alarm is disarmed` as text on the camera when the alarm is disarmed. The text overlay must be turned on for this to work, with the Text overlay switch of your camera (`switch.living_room_text_overlay`).
+
+- **Trigger**: State changed
+  - **Entity**: Your alarm (`alarm_control_panel.home_alarm`)
+  - **To**: Disarmed
+- **Action**: Set text overlay
+  - **Target**: Living room (`camera.living_room`)
+  - **Left text overlay**: `custom-text`
+  - **Left custom text**: `Alarm is disarmed`
+
+{% details "YAML example for showing on the camera that the alarm is disarmed" %}
+
+Replace the entity IDs with the ones of your alarm control panel and motionEye camera.
+
+{% example %}
+automation: |
+  alias: "Set camera text overlay to disarmed"
   triggers:
     - trigger: state
       entity_id: alarm_control_panel.home_alarm
@@ -365,21 +330,33 @@ must be switched on for this automation to work (controllable via `switch.<name>
       data:
         left_text: custom-text
         custom_left_text: "Alarm is disarmed"
-```
+{% endexample %}
 
-<a name="automation-movies"></a>
+{% enddetails %}
 
-### Automatically play stored movies
+### Automation: Playing stored movies on a TV
 
-An automation to cast stored movie clips to a TV as they arrive.
+Cast stored movie clips to a TV as they arrive.
 
-```yaml
-- alias: "Cast motionEye movie clips"
+- **Trigger**: Manual event received
+  - **Event type**: `motioneye.file_stored`
+  - **Event data**: `file_type: "8"`, so only movies are cast
+- **Action**: Play specified media
+  - **Target**: Kitchen TV (`media_player.kitchen_tv`)
+  - **Media content ID**: The stored movie, using the template from the YAML example
+  - **Media content type**: `video`
+
+{% details "YAML example for playing stored movies on a TV" %}
+
+Replace the entity ID with the one of your media player.
+
+{% example %}
+automation: |
+  alias: "Cast motionEye movie clips"
   triggers:
     - trigger: event
       event_type: motioneye.file_stored
       event_data:
-        # Only cast video.
         file_type: "8"
   actions:
     - action: media_player.play_media
@@ -388,7 +365,9 @@ An automation to cast stored movie clips to a TV as they arrive.
       data:
         media_content_id: "{{ trigger.event.data.media_content_id }}"
         media_content_type: video
-```
+{% endexample %}
+
+{% enddetails %}
 
 ## Debugging
 

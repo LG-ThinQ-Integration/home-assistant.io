@@ -1,28 +1,7 @@
 ---
-title: Verisure
-description: Instructions on how to setup Verisure devices within Home Assistant.
-ha_category:
-  - Alarm
-  - Binary sensor
-  - Camera
-  - Hub
-  - Lock
-  - Sensor
-  - Switch
+description: Instructions on how to set up Verisure devices within Home Assistant.
 ha_release: pre 0.7
-ha_iot_class: Cloud Polling
 ha_domain: verisure
-ha_platforms:
-  - alarm_control_panel
-  - binary_sensor
-  - camera
-  - diagnostics
-  - lock
-  - sensor
-  - switch
-ha_config_flow: true
-ha_dhcp: true
-ha_integration_type: hub
 ---
 
 Home Assistant has support to integrate your [Verisure](https://www.verisure.com/) devices.
@@ -44,36 +23,13 @@ There is currently support for the following device types within Home Assistant:
 
 The Verisure alarm control panel platform allows you to control your [Verisure](https://www.verisure.com/) Alarms.
 
-The requirement is that you have setup your Verisure hub first, with the instruction above.
+The requirement is that you have set up your Verisure hub first, with the instruction above.
 
 The `changed_by` attribute enables one to be able to take different actions depending on who armed/disarmed the alarm in [automation](/getting-started/automation/).
 
-{% raw %}
+For an example, see the [automation that notifies you when the alarm status changes](#automation-notifying-when-the-alarm-status-changes).
 
-```yaml
-automation:
-  - alias: "Alarm status changed"
-    triggers:
-      - trigger: state
-        entity_id: alarm_control_panel.alarm_1
-    actions:
-      - action: notify.notify
-        data:
-          message: >
-            Alarm changed from {{ trigger.from_state.state }}
-            to {{ trigger.to_state.state }}
-            by {{ trigger.to_state.attributes.changed_by }}
-```
-
-{% endraw %}
-
-## Actions
-
-| Service | Description |
-| ------- | ----------- |
-| disable_autolock | Disables autolock function for a specific lock. |
-| enable_autolock | Enables autolock function for a specific lock. |
-| smartcam_capture | Capture a new image from a specific smartcam. |
+{% include integrations/actions.md %}
 
 ## Binary sensor
 
@@ -89,6 +45,45 @@ automation:
 | auto | Lock was locked/unlocked automatically by Verisure rule |
 | remote | Lock was locked/unlocked automatically by Verisure App |
 
+## Verisure automation examples
+
+Use the Verisure alarm control panel to stay informed about your alarm. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Notifying when the alarm status changes
+
+Send a notification when the alarm status changes, with the old and new status and who changed it.
+
+- **Trigger**: State changed
+  - **Entity**: Your Verisure alarm (`alarm_control_panel.alarm_1`)
+- **Action**: Send a notification message
+  - **Target**: My Device (`notify.my_device`)
+  - **Message**: The old and new status and the `changed_by` attribute, using the template from the YAML example
+
+{% details "YAML example for a notification when the alarm status changes" %}
+
+Replace the entity IDs with the ones of your Verisure alarm and notification device.
+
+{% example %}
+automation: |
+  alias: "Alarm status changed"
+  triggers:
+    - trigger: state
+      entity_id: alarm_control_panel.alarm_1
+  actions:
+    - action: notify.send_message
+      target:
+        entity_id: notify.my_device
+      data:
+        message: >
+          Alarm changed from {{ trigger.from_state.state }}
+          to {{ trigger.to_state.state }}
+          by {{ trigger.to_state.attributes.changed_by }}
+{% endexample %}
+
+{% enddetails %}
+
 ## Limitations and known issues
 
 Some users have reported that this integration currently doesn't work in the following countries:
@@ -97,7 +92,6 @@ Some users have reported that this integration currently doesn't work in the fol
 - Ireland
 - Italy
 - Spain
-- Sweden
 
 ## Troubleshooting
 

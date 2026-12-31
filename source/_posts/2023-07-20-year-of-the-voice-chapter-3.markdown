@@ -46,7 +46,7 @@ Starting in Chapter 3, Assist is now natively supported through the [Home Assist
 Assist on Android is built-in to the Android app and uses the speech-to-text from Home Assistant
 </p>
 
-Have a [Home Assistant Cloud subscription]? You can now control your smart home via voice from anywhere in the world without giving up your privacy. [Multiple Home Assistant servers are supported], so you can just as easily talk to your parent's house:
+Have a [Home Assistant Link subscription] (formerly known as Home Assistant Cloud)? You can now control your smart home via voice from anywhere in the world without giving up your privacy. [Multiple Home Assistant servers are supported], so you can just as easily talk to your parent's house:
 
 <p class='img'>
 <img src="/images/blog/2023-07-20-year-of-the-voice-chapter-3/multi-server.png" alt="Screenshot of Assist picking a voice assistant" style="max-height: 550px;" />
@@ -71,7 +71,7 @@ It's even possible to activate Assist directly from the lock screen:
 You can find the settings on Android: **Settings** > **Apps** > **Default apps** or tap on the tip in the Home Assistant Companion settings.
 
 [Home Assistant Companion App]: https://companion.home-assistant.io/
-[Home Assistant Cloud subscription]: https://www.nabucasa.com/
+[Home Assistant Link subscription]: https://www.nabucasa.com/
 [default digital assistant app]: /voice_control/android/#setting-up-home-assistant-assist-as-default-assistant-app-on-an-android-phone
 
 ## Native Assist on Wear OS
@@ -148,7 +148,7 @@ You can use [Piper in automations] to make text-to-speech announcements, or use 
 
 ## New ESPHome voice modes
 
-<a href="https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit?ref=NabuCasa"><img src="/images/blog/2023-07-20-year-of-the-voice-chapter-3/atom_echo.png" alt="ATOM Echo Smart Speaker from M5Stack" style='width:96px;float:right;margin-left:8px;'/></a>
+<a href="https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit"><img src="/images/blog/2023-07-20-year-of-the-voice-chapter-3/atom_echo.png" alt="ATOM Echo Smart Speaker from M5Stack" style='width:96px;float:right;margin-left:8px;'/></a>
 
 With hardware like the $13 [ATOM Echo], it was possible in Chapter 2 to [create a push-to-talk voice Assistant using ESPHome].
 
@@ -182,15 +182,15 @@ ESPHome's new voice modes use Home Assistant to detect the end of each voice com
 ESPHome Voice Assistant have two config entities to automate it's behavior in Home Assistant
 </p>
 
-[ATOM Echo]: https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit?ref=NabuCasa
+[ATOM Echo]: https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit
 [create a push-to-talk voice Assistant using ESPHome]: /voice_control/thirteen-usd-voice-remote/
 
 ## Until next time
 
 That does it for Chapter 3! A big thanks to [Joris Pelgröm] for his work on the Android app, and to the many Assist contributors.
-And as always, thank you to [Nabu Casa](https://www.nabucasa.com) and all of the Home Assistant Cloud subscribers for making this possible.
+And as always, thank you to [Nabu Casa](https://www.nabucasa.com) and all of the Home Assistant Link subscribers for making this possible.
 
-If you want to help fund our work on voice and further development of Home Assistant, ESPHome, Z-Wave JS and other related projects? Subscribe to [Home Assistant Cloud](https://www.nabucasa.com).
+If you want to help fund our work on voice and further development of Home Assistant, ESPHome, Z-Wave JS and other related projects? Subscribe to [Home Assistant Link](https://www.nabucasa.com).
 
 ### Where is wake word?
 
@@ -199,6 +199,6 @@ After three chapters in the Year of Voice, the message from Home Assistant users
 In Chapter 4, our focus will be on delivering the foundation for wake word detection. As a part of the [Open Home], this foundation will keep in line with our values: privacy, choice, and sustainability. Stay tuned!
 
 [Joris Pelgröm]: https://github.com/jpelgrom
-[Open Home]: https://www.home-assistant.io/blog/2021/12/23/the-open-home/?ref=building.open-home.io
+[Open Home]: https://www.home-assistant.io/blog/2021/12/23/the-open-home/
 
 _Some links on this page are affiliate links and purchases using these links support the Home Assistant project._

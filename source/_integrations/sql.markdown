@@ -1,25 +1,13 @@
 ---
-title: SQL
 description: Instructions how to integrate SQL sensors into Home Assistant.
-ha_category:
-  - Sensor
-  - Utility
 ha_release: 0.63
-ha_iot_class: Local Polling
-ha_config_flow: true
-ha_codeowners:
-  - '@gjohansson-ST'
-  - '@dougiteixeira'
 ha_domain: sql
-ha_platforms:
-  - sensor
-ha_integration_type: integration
 related:
   - docs: /docs/configuration/
     title: Configuration file
 ---
 
-The `sql` sensor {% term integration %} enables you to use values from an [SQL](https://en.wikipedia.org/wiki/SQL) database supported by the [sqlalchemy](https://www.sqlalchemy.org) library, to populate a sensor state (and attributes).
+The **SQL** {% term integration %} enables you to use values from an [SQL](https://en.wikipedia.org/wiki/SQL) database supported by the [sqlalchemy](https://www.sqlalchemy.org) library, to populate a sensor state (and attributes).
 This can be used to present statistics about Home Assistant sensors if used with the `recorder` integration database. It can also be used with an external data source.
 
 **This integration can be configured using both config flow and by YAML.**
@@ -31,9 +19,8 @@ This can be used to present statistics about Home Assistant sensors if used with
 To configure this sensor, define the sensor connection variables and a list of queries to your {% term "`configuration.yaml`" %} file. A sensor will be created for each query.
 
 To enable it, add the following lines to your {% term "`configuration.yaml`" %} file.
-{% include integrations/restart_ha_after_config_inclusion.md %}
+After changing the {% term "`configuration.yaml`" %} file, [restart Home Assistant](/docs/configuration/#reloading-the-configuration-to-apply-changes) to apply the changes. Sensors that you set up in YAML are listed on the {% my entities title="**Entities**" %} tab. The YAML setup doesn't add an entry for them on the integrations page.
 
-{% raw %}
 ```yaml
 # Example configuration.yaml
 sql:
@@ -61,7 +48,6 @@ sql:
         1;
     column: "state"
 ```
-{% endraw %}
 
 {% configuration %}
 sql:
@@ -81,13 +67,13 @@ sql:
     query:
       description: An SQL QUERY string, should return 1 result at most.
       required: true
-      type: string
+      type: template
     column:
       description: The field name to select.
       required: true
       type: string
     unit_of_measurement:
-      description: Defines the units of measurement of the sensor, if any.
+      description: Defines the units of measurement of the sensor, if any. When a `device_class` is set, the unit must be one of the [units listed for that device class](/integrations/sensor/#list-of-available-device-classes).
       required: false
       type: string
     value_template:
@@ -103,7 +89,7 @@ sql:
       required: false
       type: string
     state_class:
-      description: "Provide [state class](https://developers.home-assistant.io/docs/core/entity/sensor/#available-state-classes) for this sensor."
+      description: "Provide [state class](/integrations/sensor/#state-class) for this sensor."
       required: false
       type: string
     icon:
@@ -123,13 +109,17 @@ sql:
 ## Data updates
 
 By default, the integration executes the SQL query to update the sensor every 30 seconds.
-If you wish to update at a different interval, you can disable the automatic refresh in the integration’s system options (**Enable polling for updates**) and create your own automation with your desired frequency.
+If you set up the integration in the UI and want to update at a different interval, you can disable the automatic refresh in the integration’s system options (**Enable polling for changes**) and create your own automation with your desired frequency.
 
-For more detailed steps on how to define a custom interval, follow the procedure below.
+Sensors that you set up in YAML don't have an integration entry, so you can't turn off their default polling through **System options**.
+
+If you set up the integration in the UI, follow the procedure below for more detailed steps on how to define a custom interval.
 
 ### Defining a custom polling interval
 
 {% include common-tasks/define_custom_polling.md %}
+
+{% include integrations/actions.md %}
 
 ## Information
 
@@ -182,6 +172,48 @@ LIMIT
 
 Use `state` as column for value.
 
+### Amount of state changes since using a template
+
+This example shows the amount of state changes of the sensor `sensor.temperature_in`
+using another sensor's state to provide the time window.
+
+```yaml
+sensor:
+  - platform: random
+    name: Temperature in
+    unit_of_measurement: "°C"
+```
+
+The query will look like this:
+
+{% raw %}
+
+```sql
+SELECT
+  count(state) as changes
+FROM
+  (
+    SELECT
+      states.state
+    FROM
+      states
+    WHERE
+      metadata_id = (
+        SELECT
+          metadata_id
+        FROM
+          states_meta
+        WHERE
+          entity_id = 'sensor.temperature_in'
+      )
+      AND last_updated_ts >= strftime('%s','{{ states("sensor.datetime_helper") }}')
+  )
+```
+
+{% endraw %}
+
+Use `changes` as column for value.
+
 ### Previous state of an entity
 
 Based on previous example with temperature, the query to get the former state is :
@@ -212,6 +244,7 @@ WHERE
       1
   );
 ```
+
 Use `state` as column for value.
 
 ### State of an entity x time ago

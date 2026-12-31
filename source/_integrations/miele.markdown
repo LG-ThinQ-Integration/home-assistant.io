@@ -1,38 +1,10 @@
 ---
-title: Miele
 description: Instructions on how to set up the Miele integration within Home Assistant.
-ha_category:
-  - Binary sensor
-  - Button
-  - Climate
-  - Fan
-  - Hub
-  - Light
-  - Sensor
-  - Switch
-  - Vacuum
-ha_iot_class: Cloud Push
 ha_release: '2025.5'
 ha_domain: miele
-ha_codeowners:
-  - '@astrandb'
-ha_config_flow: true
-ha_platforms:
-  - binary_sensor
-  - button
-  - climate
-  - diagnostics
-  - fan
-  - light
-  - sensor
-  - switch
-  - vacuum
-ha_integration_type: integration
-ha_zeroconf: true
-ha_quality_scale: bronze
 ---
 
-The Miele {% term integrations %} allows users to integrate their home appliances using the [official 3rd party API](https://www.miele.com/developer).
+The **Miele** {% term integration %} allows users to integrate their home appliances using the [official 3rd party API](https://developer.miele.com/).
 
 Miele is known as a manufacturer of premium appliances for cooking, laundry care, and floor care.
 
@@ -48,7 +20,7 @@ Note that the feature availability depends on the appliance model.
 
 ## Supported devices
 
-You can find general information about supported devices on the [Miele website](https://www.miele.com/developer/capabilities.html). The integration supports any Miele appliance connected to a Miele user account. Miele WiFiConn@ct appliances can be connected directly via a Wi-Fi router. Miele Zigbee appliances must use the Miele@home Gateway XGW3000.
+You can find general information about supported devices on the [Miele developer portal](https://developer.miele.com/docs/device-capabilities). The integration supports any Miele appliance connected to a Miele user account. Miele WiFiConn@ct appliances can be connected directly via a Wi-Fi router. Miele Zigbee appliances must use the Miele@home Gateway XGW3000.
 
 The appliance must be connected to the Miele CloudService by using the Miele app.
 
@@ -136,13 +108,20 @@ Climate entities are used to control target temperatures in refrigerators, freez
 - **Ambient light**: Some models of cooker hoods have ambient light that can be turned on and off.
 {% enddetails %}
 
+### Select
+
+{% details "List of select entities" %}
+
+- **Mode**: Select operating mode for freezers and refrigerators. Available modes vary depending on appliance model.
+{% enddetails %}
+
 ### Sensor
 
 {% details "List of sensors" %}
 
 - **Operation state**:
   - **Status**: Represents the current operation state of the device. The default entity name is just the appliance type. For example, "Dishwasher".
-  - **Program**: Shows the currently active program. On coffee machines, the program sensor also provides an extra state attribute `profile` in order to distinguish which profile is in use on the machine.
+  - **Program**: Shows the currently active program. On coffee machines, the program sensor also provides an extra state attribute `profile` to distinguish which profile is in use on the machine.
   - **Program phase**: Shows the current phase in the running program.
   - **Program type**: Shows the current program type.
   - **Spin speed**: Shows the spin speed selected for the current washing machine program.
@@ -158,7 +137,14 @@ Climate entities are used to control target temperatures in refrigerators, freez
   - **Elapsed time**: Shows the number of minutes that the current program has been running.
   - **Remaining time**: Shows the estimated number of minutes remaining in the current program cycle. This value can fluctuate during a program cycle based on load dirtiness or water‑heating time.
   - **Start in**: Shows the number of minutes until a delayed program start, if configured.
+  - **Start**: Shows the date and time when the program starts. If you've set a delayed start, it shows when the appliance will actually begin the cycle.
+  - **Finish**: Shows the estimated date and time when the program will finish. If you've set a delayed start, it shows when the appliance is expected to complete the cycle, including the delay time.
   - **Plate**: Four to six sensors that show the current state of hob heating plates. The status mimics the display on the actual hob. For example, 0 is off, 5 is approximately 50% power, and "B" is power boost. Plates can only be monitored from Home Assistant, not controlled.
+  - **TwinDos level**: Two sensors displaying the remaining level in the detergent containers in applicable washing machines. If the device does not support this sensor, the value is shown as `Unknown`.
+  - **Descaling, degreasing, milk pipework cleaning cycles counter**: A set of sensors displaying the total number of cycles that the appliance has run. These sensors are available only for devices that support these maintenance programs (such as coffee machines or ovens with steam addition).
+  - **PowerDisk level**: A sensor displaying the remaining level in the detergent container in applicable dishwashers. If the device does not support this sensor, the value is shown as `Unknown`.
+  - **Rinse aid level**: A sensor displaying the remaining level in the rinse aid container in dishwashers.
+  - **Salt level**: A sensor displaying the remaining level in the salt container in dishwashers.
 {% enddetails %}
 
 ### Switch
@@ -177,86 +163,73 @@ Climate entities are used to control target temperatures in refrigerators, freez
 - **Robot vacuum cleaner**: Miele robot vacuum cleaners can be monitored and controlled to a limited extent. The device can be started, stopped, and paused. The fan speed can also be set.
 {% enddetails %}
 
-## Actions
+{% include integrations/actions.md %}
 
-### Action `miele.set_program`
+## Miele automation examples
 
-Set and start a program for applicable appliances. Note that the device must be in a state where it will accept a new program, for example, most washing machines must be in state `on` and many appliances must be set manually to 'MobileStart' or 'MobileControl' in advance. An error message is displayed if the device did not accept the action command.
-The action can be set up by UI in Automations editor. It can also be executed in Developer tools.
+Use the Miele sensors and actions to get notified about your appliances and start them at the right time. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-| Data attribute | Optional |  Description                                                                                                      |
-| -------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `device_id`    | no       |  Select device in GUI mode, then switch to YAML mode to see the device_id.                                        |
-| `program_id`   | no       |  Enter the program_id number. The easiest way to find the number is to use the `get_programs` action from developer tools. It can also be found by fetching a diagnostic download while running the actual program. Use the value from the key  `state.programId.value_raw`.|
+{% include docs/paste_yaml_tip.md %}
 
-### Action `miele.set_program_oven`
+### Automation: Notifying when the appliance finishes its program
 
-Set and start a program for oven appliances. Note that the device must be in a state that will accept a new program. For example, most ovens must be in the state `on`, and many appliances must be set manually to 'MobileStart' or 'MobileControl' in advance. An error message is displayed if the device does not accept the action command.
-The action can be set up by UI in the **Automations** editor. It can also be executed in the **Developer tools**.
+Send a notification when the washing machine has finished its program.
 
-| Data attribute | Optional |  Description                                                                                                      |
-| -------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `device_id`    | no       |  Select device in GUI mode, then switch to YAML mode to see the device_id.                                        |
-| `program_id`   | no       |  Enter the program_id number. The easiest way to find the number is to use the `get_programs` action from developer tools. It can also be found by fetching a diagnostic download while running the actual program. Use the value from the key  `state.programId.value_raw`.|
-| `duration`     | yes      |  Set an optional duration for the oven program.|
-| `temperature`  | yes      |  Set an optional target temperature for the oven program.|
+- **Trigger**: State changed
+  - **Entity**: Washing machine (`sensor.washing_machine`)
+  - **To**: Program ended
+- **Action**: Send a notification message
+  - **Target**: My Device (`notify.my_device`)
+  - **Message**: `The appliance has finished the program.`
 
-### Action `miele.get_programs`
+{% details "YAML example for a notification when the program ends" %}
 
-Get the list of available programs and associated parameters for applicable appliances. The API will return an empty list if the device doesn't support programs (for example, freezers). Same requirements on device state as described for `set_program` action above.
+Replace the entity IDs with the ones of your appliance status sensor and notification device.
 
-| Data attribute | Optional |  Description                                                                                                      |
-| -------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `device_id`    | no       |  Select the device in GUI mode, then switch to YAML mode to see the device_id.                                        |
+{% example %}
+automation: |
+  alias: "Notify when program ends"
+  triggers:
+    - trigger: state
+      entity_id: sensor.washing_machine
+      to: "program_ended"
+  actions:
+    - action: notify.send_message
+      target:
+        entity_id: notify.my_device
+      data:
+        message: "The appliance has finished the program."
+{% endexample %}
 
-## Automation examples
-
-Get started with these automation examples
-
-### Send a notification when the appliance ends the program
-
-{% details "Example YAML configuration" %}
-
-{% raw %}
-
-```yaml
-alias: "Notify when program ends"
-triggers:
-  - trigger: state
-    entity_id:
-      - sensor.washing_machine
-    to: program_ended
-actions:
-  - service: notify.notify
-    data:
-      message: "The appliance has finished the program."
-```
-
-{% endraw %}
 {% enddetails %}
 
-### Set program and start washing machine
+### Automation: Starting the washing machine early in the morning
 
-Load your washing machine and manually activate mobile start or remote control mode on the machine.
+Set the cottons program and start the washing machine at 04:00. Load your washing machine and manually activate mobile start or remote control mode on the machine first.
 
-{% details "Example YAML configuration" %}
+- **Trigger**: Time
+  - **At time**: `04:00`
+- **Action**: Set program
+  - **Device**: Washing machine
+  - **Program ID**: `1`
 
-{% raw %}
+{% details "YAML example for starting the washing machine early in the morning" %}
 
-```yaml
-alias: "Wash cottons early in the morning"
-description: "Set cottons program and start washing machine early in the morning"
-triggers:
-  - trigger: time
-    at: "04:00:00"
-actions:
-  - action: miele.set_program
-    data:
-      device_id: <Your washing machine's device_id>
-      program_id: 1
-```
+Replace `YOUR_WASHING_MACHINE_DEVICE_ID` with the device ID of your washing machine, and `1` with the ID of the program you want (see [Get programs](/actions/miele.get_programs/)). To find the device ID, go to {% my devices title="**Settings** > **Devices & services** > **Devices**" %} and select your washing machine: the device ID is the last part of the page address.
 
-{% endraw %}
+{% example %}
+automation: |
+  alias: "Wash cottons early in the morning"
+  triggers:
+    - trigger: time
+      at: "04:00:00"
+  actions:
+    - action: miele.set_program
+      data:
+        device_id: YOUR_WASHING_MACHINE_DEVICE_ID
+        program_id: 1
+{% endexample %}
+
 {% enddetails %}
 
 ## Data updates
@@ -275,7 +248,7 @@ When the configuration entry is loaded or after a streaming error (for example a
 
 Follow these instructions if you are instructed to do so by a developer or by Miele support. It is not needed for normal use of the integration.
 
-- Visit [https://www.miele.com/developer](https://www.miele.com/f/com/en/register_api.aspx) and sign up for a developer account.
+- Go to the [registration page on the Miele developer portal](https://developer.miele.com/get-involved) and sign up for a developer account.
 - Enter an arbitrary name for your connection and the email of your login for the original Miele app.
 - On success, you will get an email with an activation link. Press the **Activate** button. Make note of the client ID and secret - you will need them for the next step.
 You may be prompted to create an [Application - The provided Miele User Account email address must be all lowercase; otherwise, it will result in authentication failures.
@@ -304,7 +277,7 @@ To try to solve the above issues, follow these steps:
    3. Press the cog-wheel to view more information.
 4. If everything is correct and the issue persists, contact Miele support.
    - [Miele service and contact](https://www.miele.com/)
-   - [Miele developer Help & Support](https://www.miele.com/developer)
+   - [Miele developer Help & Support](https://developer.miele.com/docs/frequently-asked-questions)
 
 {% enddetails %}
 
@@ -318,6 +291,6 @@ Unknown can also be displayed if the state is reported as unknown by the API, us
 
 ## Removing the integration
 
-This integration follows standard integration removal. If you have entered your own credentials, you will be asked if you want to keep them or delete them. If you want to delete them later you can do that from the tree-dot menu in {% my integrations title="**Settings** > **Devices & services**" %}.
+This integration follows standard integration removal.
 
 {% include integrations/remove_device_service.md %}

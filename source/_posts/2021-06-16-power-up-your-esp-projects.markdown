@@ -243,13 +243,13 @@ To make this mission a reality, we started the company Nabu Casa. Together with
 the community, Nabu Casa develops Home Assistant and ESPHome and is funded
 solely by people that support this mission. No investors or loans.
 
-If you want to help fund our work, subscribe to [Home Assistant Cloud][nabucasa].
+If you want to help fund our work, subscribe to [Home Assistant Link][nabucasa] (formerly known as Home Assistant Cloud).
 
 [adafruit-esptool]: https://github.com/adafruit/Adafruit_WebSerial_ESPTool
 [adafruit]: https://www.adafruit.com
 [add-esp-web-tools]: https://esphome.github.io/esp-web-tools/#add-website
 [aliexpress]: https://www.aliexpress.com/item/1005002354577296.html
-[amazon]: https://amzn.to/35cUvGj
+[amazon]: https://www.amazon.com/dp/B07QCP2451
 [esp-web-tools]: https://esphome.github.io/esp-web-tools/
 [espeasy]: https://github.com/letscontrolit/ESPEasy
 [esphome-project]: https://www.esphome.io/components/esphome.html#project-information

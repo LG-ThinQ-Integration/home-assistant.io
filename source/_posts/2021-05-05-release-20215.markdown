@@ -256,7 +256,7 @@ noteworthy changes this release:
 - We did an audit of memory leaks and fixed a couple of generic cases in our
   core codebase. But also fixed over 15 cases during unload/reload in popular
   integrations.
-- The TTS service by Home Assistant Cloud now uses an improved bitrate,
+- The TTS service by Home Assistant Link (formerly known as Home Assistant Cloud) now uses an improved bitrate,
   making it sound even more impressive.
 - ClimaCell now supports the v4 API. So, If you've wanted to test it out you
   can now actually use it with the new API keys. Thanks [@raman325]!
@@ -537,7 +537,7 @@ The following integrations are now available via the Home Assistant UI:
 
 ## If you need help...
 
-...don't hesitate to use our very active [forums](https://community.home-assistant.io/) or join us for a little [chat](https://discord.gg/c5DvZ4e).
+...don't hesitate to use our very active [forums](https://community.home-assistant.io/) or join us for a little [chat](https://discord.gg/home-assistant).
 
 Experiencing issues introduced by this release? Please report them in our [issue tracker](https://github.com/home-assistant/core/issues). Make sure to fill in all fields of the issue template.
 

@@ -1,26 +1,10 @@
 ---
-title: ToGrill Bluetooth BBQ thermometers
 description: Control and monitor your ToGrill compatible BBQ thermometers.
-ha_iot_class: Local Push
-ha_config_flow: true
 ha_release: '2025.9'
-ha_category:
-  - Event
-  - Number
-  - Sensor
 ha_domain: togrill
-ha_bluetooth: true
-ha_platforms:
-  - event
-  - number
-  - sensor
-ha_integration_type: integration
-ha_codeowners:
-  - '@elupus'
-ha_quality_scale: bronze
 ---
 
-The ToGrill {% term integration %} allows you to connect your ToGrill compatible Bluetooth grill thermometer.
+The **ToGrill** {% term integration %} allows you to connect your ToGrill compatible Bluetooth grill thermometer.
 
 {% tip %}
 
@@ -43,6 +27,7 @@ Many ToGrill compatible devices exist from many different vendors. Only a subset
 | Device                           | Model  |
 |----------------------------------|--------|
 | Rubicson - BBQ probe thermometer | Pro-05 |
+| MostEssential - BBQ thermometer  | AT-02  |
 
 ## Events
 
@@ -66,10 +51,28 @@ Many ToGrill compatible devices exist from many different vendors. Only a subset
 **Temperature**: The current temperature of the given temperature probe
 **Battery**: The current battery level of the device.
 
+## Select
+
+**Grill type**: The meat that is currently being measured.
+**Taste**: The taste wanted when finished.
+
 ## Numbers
 
 **Target temperature**: The target temperature of the given temperature probe. Set value to 0 to disable target alarm.
+**Minimum temperature**: The minimum temperature the grill probe is allowed to reach. Set value to 0 to disable target alarm.
+**Maximum temperature**: The maximum temperature the grill probe is allowed to reach. Set value to 0 to disable target alarm.
+**Timer**: A countdown timer, in minutes, for the given probe. The device sounds an alarm when it reaches zero. Set value to 0 to stop the timer.
 **Alarm interval**: The interval in minutes between successive alarms.
+
+{% tip %}
+
+**Target temperature** and the **Minimum temperature** / **Maximum temperature** are exclusive, and will disable the other setting when set on same probe.
+
+{% endtip %}
+
+## Buttons
+
+**Silence alarm**: Acknowledges an active alarm, silencing the device's buzzer for both temperature and timer alarms. The alarm targets themselves are not changed.
 
 ## Removing the integration
 

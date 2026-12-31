@@ -1,32 +1,7 @@
 ---
-title: EHEIM Digital
 description: Instructions on how to set up EHEIM Digital with Home Assistant.
-ha_category:
-  - Climate
-  - Light
-  - Number
-  - Select
-  - Sensor
-  - Switch
-  - Time
 ha_release: 2025.1
-ha_iot_class: Local Polling
-ha_config_flow: true
-ha_codeowners:
-  - '@autinerd'
 ha_domain: eheimdigital
-ha_integration_type: hub
-ha_platforms:
-  - climate
-  - diagnostics
-  - light
-  - number
-  - select
-  - sensor
-  - switch
-  - time
-ha_quality_scale: platinum
-ha_zeroconf: true
 ---
 
 The **EHEIM Digital** {% term integration %} allows you to control your [EHEIM Digital](https://eheim.com/en_GB/aquatics/eheim-digital/) smart aquarium devices from Home Assistant.
@@ -91,9 +66,9 @@ Currently, the following devices and entities are supported:
 #### Select
 
 - **Filter mode**: Setting the filter mode
-  - Manual mode: The filter uses the **manual speed**
-  - Pulse mode: The filter uses a high and low pulse, the speeds are configured via **high pulse speed** and **low pulse speed**, the durations are configured via **high pulse duration** and **low pulse duration**
-  - Bio mode: The filter uses a day and night rhythm, the speeds are configured via **day speed** and **night speed**, the start times of day and night are configured via **day start time** and **night start time**
+  - **Manual mode**: The filter uses the **manual speed**.
+  - **Pulse mode**: The filter uses a high and low pulse. The speeds are configured via **high pulse speed** and **low pulse speed**. The durations are configured via **high pulse duration** and **low pulse duration**.
+  - **Bio mode**: The filter uses a day and night rhythm. The speeds are configured via **day speed** and **night speed**. The start times of day and night are configured via **day start time** and **night start time**.
 
 #### Sensor
 
@@ -110,42 +85,121 @@ Currently, the following devices and entities are supported:
 - **Day start time**: Setting the start time for the day pump speed in Bio mode
 - **Night start time**: Setting the start time for the night pump speed in Bio mode
 
+### [EHEIM professionel5e](https://eheim.com/en_GB/aquatics/technology/external-filters/professionel-5e/)
+
+#### Number
+
+- **High pulse duration**: Setting the duration of the high pulse in Pulse mode
+- **Low pulse duration**: Setting the duration of the low pulse in Pulse mode
+
+#### Select
+
+- **Filter mode**: Setting the filter mode
+  - **Manual mode**: The filter uses the **manual speed**.
+  - **Constant flow mode**: The filter uses the **constant flow speed**.
+  - **Pulse mode**: The filter uses a high and low pulse. The speeds are configured via **high pulse speed** and **low pulse speed**. The durations are configured via **high pulse duration** and **low pulse duration**.
+  - **Bio mode**: The filter uses a day and night rhythm. The speeds are configured via **day speed** and **night speed**. The start times of day and night are configured via **day start time** and **night start time**.
+- **Manual speed**: Setting the pump speed in Manual mode
+- **Constant flow speed**: Setting the pump speed in Constant flow mode
+- **Day speed**: Setting the pump speed for the day in Bio mode
+- **Night speed**: Setting the pump speed for the night in Bio mode
+- **High pulse speed**: Setting the pump speed for the high pulse in Pulse mode
+- **Low pulse speed**: Setting the pump speed for the low pulse in Pulse mode
+
+#### Sensor
+
+- **Current pump speed**: Displays the current pump speed
+- **Remaining hours until service**: Displays the remaining time until the filter needs to be serviced
+- **Operating time**: Displays the operating time
+- **Remaining off time**: Displays the remaining time before the pump turns on again after turning it off
+- **Remaining off time after feeding**: Displays the remaining time before the pump turns on again after receiving a signal from the autofeeder
+
+#### Switch
+
+- **Pump**: Turning on and off the filter pump
+
+#### Time
+
+- **Day start time**: Setting the start time for the day pump speed in Bio mode
+- **Night start time**: Setting the start time for the night pump speed in Bio mode
+
+### [EHEIM reeflexUV+e](https://eheim.com/en_GB/aquatics/eheim-digital/uv-sterilizer/)
+
+#### Binary sensor
+
+- **Light**: Displays whether the UVC lamp is currently burning
+- **UVC lamp connected**: Displays whether a UVC lamp is connected
+
+#### Number
+
+- **Daily burn duration**: Setting the daily burn duration of the UV lamp
+- **Booster duration**: Setting the duration of the booster
+- **Pause duration**: Setting the pause duration
+
+#### Select
+
+- **Operation mode**: Setting the operation mode
+  - **Constant mode**: The UVC lamp is burning constantly
+  - **Daycycle mode**: The UVC lamp is burning on a day cycle
+
+#### Sensor
+
+- **Remaining booster time**: Displays the remaining booster duration
+- **Remaining pause time**: Displays the remaining pause duration
+- **Time until next service**: Displays the time until the lamp needs to be serviced
+
+#### Switch
+
+- Activating and deactivating the device
+- **Booster**: Turning on the booster for the **Booster duration**, and turning it off
+- **Pause**: Pausing the lamp for the **Pause duration**, and unpausing the lamp
+- **Expert mode**: Turning on and off expert mode
+
+#### Time
+
+- **Start time**: Setting the start time of the lamp in daycycle mode
+
 ### All supported devices
 
 #### Number
 
 - **System LED brightness**: Controlling the brightness of the system LED
 
-## Automations
+## EHEIM Digital automation examples
 
-### Send a notification when the filter has an error
+Use the EHEIM Digital sensors to keep an eye on your aquarium equipment. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
 
-You can set up an automation to notify you when the filter has an error. This example uses the `notify.notify` service to send a notification:
+{% include docs/paste_yaml_tip.md %}
 
-{% details "Example automation to notify about filter errors" %}
+### Automation: Send a notification when the filter has an error
 
-{% raw %}
+Send a notification when the filter reports that the rotor is stuck or that there is air in the filter.
 
-```yaml
-alias: Notify about filter error
-description: "This automation sends a notification when the filter has an error."
-mode: single
-triggers:
-  - trigger: state
-    entity_id:
-      - sensor.aquarienfilter_error_code
-    to:
-      - rotor_stuck
-      - air_in_filter
-conditions: []
-actions:
-  - action: notify.notify
-    metadata: {}
-    data:
-      title: The filter has a problem!
-```
+- **Trigger**: State changed
+  - **Entity**: Aquarienfilter Error code (`sensor.aquarienfilter_error_code`)
+  - **To**: Rotor stuck and Air in filter
+- **Action**: Send a notification
+  - **Message**: `The filter has a problem!`
 
-{% endraw %}
+{% details "YAML example for a filter error notification" %}
+
+Replace the entity ID with the one of your filter.
+
+{% example %}
+automation: |
+  alias: "Notify about filter error"
+  description: "Send a notification when the filter has an error."
+  triggers:
+    - trigger: state
+      entity_id: sensor.aquarienfilter_error_code
+      to:
+        - rotor_stuck
+        - air_in_filter
+  actions:
+    - action: notify.notify
+      data:
+        message: "The filter has a problem!"
+{% endexample %}
 
 {% enddetails %}
 

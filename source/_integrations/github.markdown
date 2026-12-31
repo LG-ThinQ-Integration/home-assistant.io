@@ -1,22 +1,10 @@
 ---
-title: GitHub
 description: Instructions on how to integrate the GitHub integration into Home Assistant.
-ha_category:
-  - Sensor
-ha_config_flow: true
 ha_release: 0.88
-ha_iot_class: Cloud Polling
 ha_domain: github
-ha_platforms:
-  - diagnostics
-  - sensor
-ha_codeowners:
-  - '@timmo001'
-  - '@ludeeus'
-ha_integration_type: integration
 ---
 
-The GitHub integration allows you to monitor your favorite [GitHub](https://github.com/) public repositories.
+The **GitHub** {% term integration %} allows you to monitor your favorite [GitHub](https://github.com/) public repositories.
 
 {% include integrations/config_flow.md %}
 
@@ -28,7 +16,7 @@ The integration works by subscribing to events on the repository to provide a pu
 
 ## Remove authorization
 
-After you have removed the integration from {% my integrations title="Settings -> Devices & services" %}, you need to manually revoke OAuth app authorization.
+After you have removed the integration from {% my integrations title="**Settings** > **Devices & services**" %}, you need to manually revoke OAuth app authorization.
 
 1. Go to your [Authorized OAuth Apps](https://github.com/settings/applications)
 2. Find the "Home Assistant GitHub Integration" application
@@ -108,58 +96,88 @@ These entities are simpler diagnostic entities without any additional attributes
 - **Discussions**: Shows the number of discussions
 - **Forks**: Shows the number of forks
 - **Issues**: Shows the number of open issues
+- **Latest release downloads**: Shows the total number of downloads of the files attached to the latest release (unavailable when the release has no attached files)
+- **Merged pull requests**: Shows the number of merged pull requests
 - **Pull requests**: Shows the number of open pull requests
 - **Stars**: Shows the number of stars
 - **Watchers**: Shows the number of watchers
 
-## Automation
+### User entities
 
-Here are some small examples on how you can automate using the provided entities from this integration.
+In addition to the entities for each tracked repository, the integration provides a device that represents your authenticated GitHub user account. The device is named after your GitHub account. This device has the following sensors, which are disabled by default:
 
-{% note %}
-Remember that the action names and entity IDs used in these examples are examples as well,
-you need to replace it with actions and entities that you have in your installation.
-{% endnote %}
+- **Followers**: Shows the number of people following your account
+- **Following**: Shows the number of accounts you follow
+- **Public gists**: Shows the number of public gists on your account
+- **Public repositories**: Shows the number of public repositories on your account
 
-### Notify new releases
+To use one of these sensors, go to {% my entities title="**Settings** > **Devices & services** > **Entities**" %} and select the entity. Select the cogwheel {% icon "mdi:cog-outline" %} and [enable it](https://www.home-assistant.io/docs/configuration/customizing-entities/#disabling-or-enabling-an-entity).
 
-This example uses the [Latest release](#latest-release) entity provided by this integration, and a [notify](/integrations/notify) action,
+## GitHub automation examples
 
-{% raw %}
+Use the GitHub entities to follow what happens in your repositories. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-```yaml
-triggers:
-  - trigger: state
-    entity_id: sensor.awesome_repository_latest_release
-actions:
-  - action: notify.notify
-    data:
-      title: "New github/repository release"
-      message: >-
-        Link to the new release:
-        https://github.com/github/repository/releases/{{ trigger.to_state.state }}
+{% include docs/paste_yaml_tip.md %}
 
-```
+### Automation: Notify new releases
 
-{% endraw %}
+Send a notification when a new release is published, using the [Latest release](#latest-release) entity.
 
-### Notify new stars
+- **Trigger**: State changed
+  - **Entity**: Awesome repository Latest release (`sensor.awesome_repository_latest_release`)
+- **Action**: Send a notification
+  - **Title**: `New github/repository release`
+  - **Message**: A link to the new release, using the template from the YAML example
 
-This example uses the [Stars](#diagnostic-entities) diagnostic entity provided by this integration, and a [notify](/integrations/notify) action,
+{% details "YAML example for a new release notification" %}
 
-{% raw %}
+Replace the entity ID with the one of your repository's sensor, and `github/repository` with the name of your repository.
 
-```yaml
-triggers:
-  - trigger: state
-    entity_id: sensor.awesome_repository_stars
-actions:
-  - action: notify.notify
-    data:
-      title: "New github/repository new star"
-      message: >-
-        github/repository was starred again!
-        Total stars are now: {{ trigger.to_state.state }}
-```
+{% example %}
+automation: |
+  alias: "Notify new releases"
+  triggers:
+    - trigger: state
+      entity_id: sensor.awesome_repository_latest_release
+  actions:
+    - action: notify.notify
+      data:
+        title: "New github/repository release"
+        message: >
+          {% set tag = trigger.to_state.state %}
+          Link to the new release:
+          https://github.com/github/repository/releases/{{ tag }}
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
+
+### Automation: Notify new stars
+
+Send a notification when your repository gets a new star, using the [Stars](#diagnostic-entities) diagnostic entity.
+
+- **Trigger**: State changed
+  - **Entity**: Awesome repository Stars (`sensor.awesome_repository_stars`)
+- **Action**: Send a notification
+  - **Title**: `New github/repository new star`
+  - **Message**: The total number of stars, using the template from the YAML example
+
+{% details "YAML example for a new star notification" %}
+
+Replace the entity ID with the one of your repository's sensor, and `github/repository` with the name of your repository.
+
+{% example %}
+automation: |
+  alias: "Notify new stars"
+  triggers:
+    - trigger: state
+      entity_id: sensor.awesome_repository_stars
+  actions:
+    - action: notify.notify
+      data:
+        title: "New github/repository new star"
+        message: >
+          github/repository was starred again!
+          Total stars are now: {{ trigger.to_state.state }}
+{% endexample %}
+
+{% enddetails %}

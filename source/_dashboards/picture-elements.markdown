@@ -23,6 +23,30 @@ The cards allow you to position icons or text and even buttons on an image based
 
 {% include dashboard/edit_dashboard.md %}
 
+## Positioning elements in the card editor
+
+In the preview of the card configuration dialog, you can move elements on the image instead of typing their position:
+
+- To open the settings of an element, select it. The selected element is outlined.
+- To move an element, drag it. Elements that cover more than half of the image, like a floor plan overlay, can only be dragged after you select them. This way, you don't move them by accident.
+- To move the selected element to a specific spot, select that spot on the image.
+
+The center of the element stays on the image while you move it. The position in **Style** is updated in percent, rounded to one decimal:
+
+- If the element is placed from the right or bottom edge of the image with `right` or `bottom`, those values are updated. This is common on dashboards for right-to-left languages.
+- Otherwise, the `left` and `top` values are updated. New elements also use `left` and `top`.
+
+You can't move an element in the preview if its style:
+
+- Sets both `left` and `right`, or both `top` and `bottom`
+- Uses `inset`
+- Has a `left`, `right`, `top`, or `bottom` value that isn't a percentage, like `20px` or a `calc()` value
+- Uses a `position` other than `absolute`
+
+Other style properties, such as `font-size: 20px` or `color`, don't stop you from moving the element.
+
+You also can't move a [conditional element](#conditional-element) in the preview. To move the elements inside it, change their style in YAML.
+
 ## YAML configuration
 
 The following YAML options are available when you use YAML mode or just prefer to use YAML in the code editor in the UI.
@@ -34,7 +58,7 @@ type:
   type: string
 image:
   required: true
-  description: The URL of an image.<br/>To use a locally hosted image, see [Hosting](/integrations/http#hosting-files).
+  description: The URL of an image.<br/>To use a locally hosted image, see [Hosting](/integrations/http#hosting-files), or use a `media-source://` URL for Media content.
   type: string
 image_entity:
   required: false
@@ -48,6 +72,18 @@ camera_view:
   required: false
   description: '"live" will show the live view if `stream` is enabled.'
   default: auto
+  type: string
+entity:
+  required: false
+  description: Entity whose state is used for `state_image` and `state_filter`.
+  type: string
+state_image:
+  required: false
+  description: '[State-based images](#how-to-use-state_image). Requires `entity`.'
+  type: map
+aspect_ratio:
+  required: false
+  description: 'Forces the height of the image to be a ratio of the width. Valid formats: Height percentage value (`23%`) or ratio expressed with colon or "x" separator (`16:9` or `16x9`). For a ratio, the second element can be omitted and will default to "1" (`1.78` equals `1.78:1`). For details, refer to [Image size](#image-size).'
   type: string
 elements:
   required: true
@@ -67,7 +103,7 @@ theme:
   type: string
 dark_mode_image:
   required: false
-  description: "This image is used when the dark mode is activated and no state image is set."
+  description: This image is used when the dark mode is activated and no state image is set.<br/>To use a locally hosted image, see [Hosting](/integrations/http#hosting-files), or use a `media-source://` URL for Media content.
   type: string
 dark_mode_filter:
   required: false
@@ -75,9 +111,29 @@ dark_mode_filter:
   type: string
 {% endconfiguration %}
 
+### Image size
+
+The image always fills the full width of the card. By default, the height follows the image's proportions, so the whole image is shown.
+
+To give the card a fixed shape, add `aspect_ratio` at the top level of the card configuration, next to `image`. If the image has a different shape, its edges are cropped to fill the card. This card has no `fit_mode` option. To show the whole image, leave out `aspect_ratio`.
+
+Element positions are relative to the card, not the image. If you add or change `aspect_ratio` on a card that already has elements, check their positions, because the cropped image no longer lines up with them in the same way.
+
+```yaml
+type: picture-elements
+image: /local/floorplan.png
+aspect_ratio: "16:9"
+elements:
+  - type: state-icon
+    entity: light.living_room
+    style:
+      top: 50%
+      left: 50%
+```
+
 ## Elements
 
-Elements are the active components (icons, badges, buttons, text, etc.) that overlay the image.
+Elements are the active components (icons, badges, buttons, text, and more) that overlay the image.
 
 There are several different element types that can be added to a Picture Elements card:
 
@@ -108,9 +164,13 @@ style:
   description: '[Position and style the element](#how-to-use-the-style-object) using CSS.'
   type: map
   default: "position: absolute, transform: translate(-50%, -50%)"
+name:
+  required: false
+  description: An optional alternative name displayed below the state badge. Defaults to the entity name if not provided. Set to null to hide.
+  type: string
 title:
   required: false
-  description: State badge tooltip. Set to null to hide.
+  description: State badge tooltip. Defaults to the entity name if not provided. Set to null to hide.
   type: string
 tap_action:
   required: false
@@ -262,7 +322,7 @@ type:
   type: string
 icon:
   required: true
-  description: "Icon to display (e.g., `mdi:home`)."
+  description: "Icon to display, for example `mdi:home`."
   type: string
 title:
   required: false
@@ -322,7 +382,7 @@ double_tap_action:
   type: map
 image:
   required: false
-  description: The image to display.
+  description: The image to display.<br/>To use a locally hosted image, see [Hosting](/integrations/http#hosting-files), or use a `media-source://` URL for Media content.
   type: string
 camera_image:
   required: false
@@ -392,13 +452,13 @@ elements:
 ### Custom elements
 
 The process for creating and referencing custom elements is the same as for custom cards.
-Please see the [developer documentation](https://developers.home-assistant.io/docs/frontend/custom-ui/custom-card)
+Please see the [developer documentation](https://contributors.home-assistant.io/frontend/custom-ui/card/)
 for more information.
 
 {% configuration %}
 type:
   required: true
-  description: 'Card name with `custom:` prefix (e.g., `custom:my-custom-card`).'
+  description: 'Card name with `custom:` prefix, for example `custom:my-custom-card`.'
   type: string
 style:
   required: true
@@ -423,12 +483,13 @@ style:
 
 ### How to use state_image
 
-Specify a different image to display based on the state of the entity.
+Specify a different image to display based on the state of the entity (supports local, web, or `media-source://` URLs):
 
 ```yaml
 state_image:
-  "on": /local/living_room_on.jpg
-  "off": /local/living_room_off.jpg
+  "on": /local/bed_light_on.png
+  "off": https://demo.home-assistant.io/stub_config/bedroom.png
+  "unavailable": media-source://image_upload/123456789
 ```
 
 ### How to use state_filter
@@ -497,7 +558,7 @@ elements:
       left: 60%
     action: homeassistant.turn_off
     target:
-      entity_id: group.all_lights
+      entity_id: light.home_lights
   - type: icon
     icon: mdi:home
     tap_action:

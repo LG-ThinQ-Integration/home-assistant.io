@@ -1,3 +1,6 @@
+@use '../variables' as *;
+@use '../../inuitcss/defaults' as *;
+@use '../../inuitcss/generic/mixins' as *;
 
 // Front page hero section
 
@@ -87,9 +90,16 @@
 
   .hero-socialproof {
     display: flex;
-    padding-top: 48px;
     align-items: center;
     gap: 32px;
+
+    @media only screen and (min-width: 767px) {
+      padding-top: 24px;
+    }
+
+    @media only screen and (min-width: 1139px) {
+      padding-top: 48px;
+    }
 
     a {
       opacity: 0.75;
@@ -109,7 +119,11 @@
     gap: 10px;
     border-radius: 12px;
     border: 1px solid #F2F4F9;
-    width: 330px;
+    width: 312px;
+
+    @media only screen and (min-width: 389px) {
+      width: 330px;
+    }
 
     p {
       color: #FFF;
@@ -162,6 +176,7 @@
     max-width: 400px;
     overflow: hidden;
     position: relative;
+    display: flex;
 
     >img{
       height: 100%;
@@ -179,6 +194,63 @@
       width: 100%;
       z-index: 1;
     }
+  }
+  // The phone and the "Not a screenshot" sticker on its corner. The
+  // sticker pops in on the first interaction, when the demo starts
+  // loading, and fades out once the visitor starts using the demo.
+  .demo-device {
+    margin: 0 auto;
+    max-width: 400px;
+    position: relative;
+  }
+
+  .demo-sticker {
+    background: $white;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px hsla(220, 100%, 20%, .3);
+    color: #0d1c2b;
+    line-height: 1.15;
+    margin: 0;
+    opacity: 0;
+    padding: 10px 16px 9px;
+    pointer-events: none;
+    position: absolute;
+    right: -40px;
+    text-align: left;
+    top: -16px;
+    transform: rotate(8deg) scale(.6);
+    transition: opacity .3s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1);
+    z-index: 2;
+
+    strong {
+      display: block;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -.2px;
+    }
+
+    span {
+      color: #4a5866;
+      display: block;
+      font-size: .875rem;
+      margin-top: 2px;
+    }
+  }
+
+  .hero-demo.is-live .demo-sticker {
+    opacity: 1;
+    transform: rotate(8deg);
+  }
+
+  .hero-demo.is-used .demo-sticker {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .demo-sticker {
+    transform: rotate(8deg);
+    transition: opacity .3s ease;
   }
 }
 
@@ -255,7 +327,7 @@
       flex-direction: column;
     }
 
-    .demo-frame-wrapper {
+    .demo-device {
       display: none;
     }
 
@@ -289,6 +361,18 @@
     .hero-buttons a {
       &.primary {
         font-size: 1.25rem;
+      }
+    }
+  }
+}
+
+@media only screen and (max-width: 389px) {
+  .hero {
+    h1 {
+      font-size: 4rem;
+
+      .line2 {
+        margin-top: 0;
       }
     }
   }

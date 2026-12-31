@@ -1,32 +1,10 @@
 ---
-title: LG ThinQ
 description: Setup for LG ThinQ Integration.
-ha_category:
-  - Hub
 ha_release: '2024.11'
-ha_iot_class: Cloud Push
-ha_code_owners:
-  - '@LG-ThinQ-Integration'
-ha_config_flow: true
 ha_domain: lg_thinq
-ha_platforms:
-  - binary_sensor
-  - climate
-  - event
-  - fan
-  - number
-  - select
-  - sensor
-  - switch
-  - vacuum
-  - water_heater
-ha_integration_type: integration
-ha_codeowners:
-  - '@LG-ThinQ-Integration'
-ha_dhcp: true
 ---
 
-The **LG ThinQ** integration allows you to connect LG ThinQ devices to Home Assistant. The features of this integration include:
+The **LG ThinQ** {% term integration %} allows you to connect LG ThinQ devices to Home Assistant. The features of this integration include:
 
 - Control LG appliances as Home Assistant entities through the LG ThinQ Connect API.
 
@@ -45,6 +23,7 @@ The **LG ThinQ** integration allows you to connect LG ThinQ devices to Home Assi
     - **All device control rights**
     - **All device event subscription rights**
     - **All device push notification permissions**
+    - **Permission to inquiry device energy consumption**
 4. Select **CREATE TOKEN**.
 5. Once all the steps are completed, you will see that a **PAT** has been generated.
 
@@ -92,6 +71,19 @@ Support LG Appliances as follows:
 - Wine Cellar
 - Ventilator
 
+## Data updates
+
+- Status: Events are sent when the device's status is changed.
+- Status(legacy old model): Events are sent every 5 minutes because device status changes cannot be aggregated in real time.
+- Energy consumption: Aggregated usage data up to yesterday is updated every morning.
+
+## Energy consumption
+
+Support historical energy consumption sensors for individual devices
+- Energy last month (Wh): Energy usage last month.
+- Energy this month (Wh): Energy usage this month.
+- Energy yesterday (Wh): Energy usage yesterday.
+  
 ## Platforms
 
 LG ThinQ represents devices as a set of properties. And these are mapped to entities in Home Assistant.
@@ -103,11 +95,13 @@ A list of all Entity Platforms provided by LG ThinQ Integration:
 - [Climate](#climate)
 - [Event](#event)
 - [Fan](#fan)
+- [Humidifier](#humidifier)
 - [Number](#number)
 - [Select](#select)
 - [Sensor](#sensor)
 - [Switch](#switch)
 - [Vacuum](#vacuum)
+- [Water heater](#water-heater)
 
 ### Binary sensor
 
@@ -127,7 +121,7 @@ A read-only property which has only two states that can be toggled is represente
 
 ### Button
 
-A writable property which has only two states that can be toggled is represented as a binary sensor platform.
+A writable property that triggers an action, like starting or pausing a program, is represented as a button platform.
 
 | Device |Property |Action |
 | ------ |-------- | ------ |
@@ -145,7 +139,7 @@ The properties for controlling both the temperature and wind strength of the app
 
 ### Event
 
-A notification message pushed from the server is represented as an event platform. The **Notification codes** shows the full support range, and you can check the range of your device through the developer tools.
+A notification message pushed from the server is represented as an event platform. The **Notification codes** shows the full support range, and you can check the range of your device in **Settings** > **Tools**.
 
 | Device | Property | Notification codes |
 | ------ | -------- | ---------- |
@@ -172,6 +166,15 @@ The properties for controlling the wind strength of the appliance are represente
 | Device | Property |
 | ------ | -------- |
 | Ceiling Fan | Power<br>Speed |
+
+### Humidifier
+
+The properties for controlling the target humidity of the appliance are represented as a humidifier platform.
+
+| Device | Property |
+| ------ | -------- |
+| Dehumidifier | Power<br>Mode<br>Target humidity |
+| Humidifier | Power<br>Mode<br>Target humidity |
 
 ### Number
 
@@ -270,35 +273,47 @@ A read-only property which has states is represented as a sensor platform.
 | Dryer<br>Styler<br>Washer<br>Washcombo Main<br>Washcombo Mini<br>Washtower<br>Washtower Dryer<br>Washtower Washer | Current status<br>Delayed start/end<br>Remaining time<br>Total time<br>Cycles |
 | Ventilator | Carbon dioxide<br>PM1<br>PM10<br>PM2.5<br>Sleep timer<br>Temperature<br>Schedule turn-off<br>Schedule turn-on |
 
-## Automation example
+## LG ThinQ automation examples
 
-### Notification, error event
+Use the LG ThinQ notification events to act when an appliance needs attention. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
 
-> - Guide: [Automating on event](https://www.home-assistant.io/integrations/event/#automating-on-a-button-press)
-> - Important: guide's step 3, 4
-> - You can select the state change you want to act as trigger in step 4
+{% include docs/paste_yaml_tip.md %}
 
-{% raw %}
+### Automation: Toggling a switch when the air purifier is out of water
 
-```yaml
-alias: lack of water example
-description: Toggle switch when air purifier's lack_of_water
-triggers:
-  - trigger: state
-    entity_id:
-      - event.purifier_notification
-actions:
-  - condition: state
-    entity_id: event.purifier_notification
-    attribute: event_type
-    state: lack_of_water
-  - type: toggle
-    device_id: xxxxxxxx
-    entity_id: xxxxxxxx
-    domain: switch
-```
+Toggle a switch when the air purifier reports that its water tank is empty. The trigger fires on every new notification of the air purifier, and the condition only continues for the `lack_of_water` notification. For more about automating on event entities, see the [event automation examples](/integrations/event/#event-automation-examples).
 
-{% endraw %}
+- **Trigger**: State changed
+  - **Entity**: Purifier Notification (`event.purifier_notification`)
+- **Condition**: State
+  - **Entity**: Purifier Notification (`event.purifier_notification`)
+  - **Attribute**: Event type
+  - **State**: There is no water in the water tank
+- **Action**: Toggle switch
+  - **Target**: Your switch (`switch.my_switch`)
+
+{% details "YAML example for toggling a switch when the air purifier is out of water" %}
+
+Replace the entity IDs with the ones of your air purifier notification event and your switch.
+
+{% example %}
+automation: |
+  alias: "Lack of water example"
+  triggers:
+    - trigger: state
+      entity_id: event.purifier_notification
+  conditions:
+    - condition: state
+      entity_id: event.purifier_notification
+      attribute: event_type
+      state: lack_of_water
+  actions:
+    - action: switch.toggle
+      target:
+        entity_id: switch.my_switch
+{% endexample %}
+
+{% enddetails %}
 
 ## Troubleshooting
 

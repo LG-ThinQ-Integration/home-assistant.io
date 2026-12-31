@@ -1,17 +1,7 @@
 ---
-title: AquaCell
 description: Instructions on how to integrate AquaCell with Home Assistant.
-ha_category:
-  - Sensor
 ha_release: 2024.7
-ha_iot_class: Cloud Polling
-ha_config_flow: true
-ha_codeowners:
-  - '@Jordi1990'
 ha_domain: aquacell
-ha_platforms:
-  - sensor
-ha_integration_type: device
 ---
 
 AquaCell is a water-softening device made by [Culligan](https://culliganinternational.com). The [AquaCell](https://www.aquacell-waterontharder.nl/) {% term integration %} allows you to monitor your AquaCell device in Home Assistant.
@@ -28,9 +18,9 @@ These models are also recognizable by the required curved salt blocks.
 - [HarveyArc Water Softener](https://www.harveywatersofteners.co.uk/products/water-softeners/harveyarc-water-softener)
 - [TwinTec Cobalt](https://www.twintec.com/our-products/tt-cobalt/)
 
-The Mijn AquaCell app can be found on the [Apple App Store](https://apps.apple.com/us/app/mijn-aquacell/id1632415201) or on [Google Play](https://play.google.com/store/apps/details?id=com.aquacell.sws).
+The Mijn AquaCell app can be found on the [Apple App Store](https://apps.apple.com/app/id1632415201) or on [Google Play](https://play.google.com/store/apps/details?id=com.aquacell.sws).
 
-The myHarvey app can be found on the [Apple App Store](https://apps.apple.com/us/app/myharvey/id1551338436) or on [Google Play](https://play.google.com/store/apps/details?id=com.harvey.sws).
+The myHarvey app can be found on the [Apple App Store](https://apps.apple.com/app/id1551338436) or on [Google Play](https://play.google.com/store/apps/details?id=com.harvey.sws).
 
 ## Prerequisites
 
@@ -65,31 +55,47 @@ The integration provides sensors to monitor the salt level of the softener. You 
 
 You can also easily plot the history of the salt level sensors over time, which can give you more insight into usage.
 
-## Examples
+## AquaCell automation examples
 
-The following examples show how to use this integration in Home Assistant automations.
+Use the AquaCell sensors to know when your softener needs new salt. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
 
-### Send notification when salt is running out
+{% include docs/paste_yaml_tip.md %}
 
-The following example sends a notification to your mobile device when the salt is running out on either side.
+### Automation: Send a notification when salt is running out
 
-```yaml
-automation:
-  - alias: "Notify when salt is running low"
-    triggers:
-      - trigger: numeric_state
-        entity_id:
-          - sensor.my_softener_salt_left_side_percentage
-          - sensor.my_softener_salt_right_side_percentage
-        below: 10
+Send a notification to your mobile device when the salt is running out on either side.
 
-    actions:
-      - action: notify.mobile_app_your_device
-        data:
-          title: "Softener is almost out of salt"
-          message: > 
-            Place new salt blocks in the softener.
-```
+- **Trigger**: Numeric state crossed threshold
+  - **Entity**: My softener Salt left side percentage (`sensor.my_softener_salt_left_side_percentage`) and My softener Salt right side percentage (`sensor.my_softener_salt_right_side_percentage`)
+  - **Below**: `10`
+- **Action**: Send a notification message
+  - **Target**: My Device (`notify.my_device`)
+  - **Title**: Softener is almost out of salt
+  - **Message**: Place new salt blocks in the softener.
+
+{% details "YAML example for a low salt notification" %}
+
+Replace the entity IDs with the ones of your softener and notification device.
+
+{% example %}
+automation: |
+  alias: "Notify when salt is running low"
+  triggers:
+    - trigger: numeric_state
+      entity_id:
+        - sensor.my_softener_salt_left_side_percentage
+        - sensor.my_softener_salt_right_side_percentage
+      below: 10
+  actions:
+    - action: notify.send_message
+      target:
+        entity_id: notify.my_device
+      data:
+        title: "Softener is almost out of salt"
+        message: "Place new salt blocks in the softener."
+{% endexample %}
+
+{% enddetails %}
 
 ## Data updates
 

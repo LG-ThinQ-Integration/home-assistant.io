@@ -1,23 +1,16 @@
 ---
-title: Honeywell Lyric
 description: How to integrate the Honeywell Lyric integration into Home Assistant.
-ha_category:
-  - Climate
-  - Sensor
 ha_release: 2021.3
-ha_iot_class: Cloud Polling
-ha_config_flow: true
-ha_codeowners:
-  - '@timmo001'
 ha_domain: lyric
-ha_platforms:
-  - climate
-  - sensor
-ha_dhcp: true
-ha_integration_type: integration
 ---
 
-The Honeywell Lyric integration integrates the Lyric thermostat platform into Home Assistant.
+The **Honeywell Lyric** {% term integration %} connects your [Honeywell Home](https://www.honeywellhome.com/) smart thermostats to Home Assistant.
+
+It works with the thermostats you control with the Resideo app (formerly the Honeywell Home app): the Round and the T-Series, such as the T5, T6, T9, and T10.
+Resideo makes these thermostats and sells them under the Honeywell Home name. Lyric is the name it uses for the online service they connect to.
+
+With this integration, you can change the temperature and mode of your thermostat from Home Assistant, follow its temperature and humidity readings, and use it in automations.
+For example, you can keep the current temperature for a few more hours when you stay up late.
 
 ## Setup
 
@@ -27,7 +20,7 @@ To set up this integration, you first **must** set up a developer account with H
 2. Next, create a [new app](https://developer.honeywellhome.com/user/me/apps/add) via the `My Apps` section.
    1. App Name: You can use any name here, but it must not contain special characters.
    2. Callback URL: `https://my.home-assistant.io/redirect/oauth`
-   3. The app will be approved automatically. To view the **Consumer Key** and **Consumer Secret** values, select the name of the app.  Copy the values, you will need them later.
+   3. The app will be approved automatically. To view the **Consumer Key** and **Consumer Secret** values, select the name of the app. Copy the values, you will need them later.
 
 {% details "I have manually disabled My Home Assistant" %}
 
@@ -42,28 +35,120 @@ Internal examples: `http://192.168.0.2:8123/auth/external/callback`, `http://hom
 
 {% enddetails %}
 
-You can then add the integration in the frontend via the steps below.
+You can then add the integration in Home Assistant.
 
 {% include integrations/config_flow.md %}
 
-The integration configuration will ask for the **Client ID** and **Client Secret**, which correspond to the **Consumer** values in the app you created above. See [Application Credentials](/integrations/application_credentials) for more details.
+The integration setup will ask for the **Client ID** and **Client Secret**. These correspond to the **Consumer Key** and **Consumer Secret** values from the app you created on the Honeywell developer site. See [Application Credentials](/integrations/application_credentials) for more details.
+
+{% important %}
+During setup, you will be redirected to Honeywell to sign in. Use your regular Resideo/Honeywell Home account here, not the developer account you created on the developer site. These are two separate accounts, even if they share the same email address.
+{% endimportant %}
+
+## Binary sensors
+
+This integration provides the following binary sensor:
+
+- **Device pairing enabled**
+  - **Description**: Indicates whether the thermostat is in pairing mode and can accept new room sensor accessories.
+
+## Selects
+
+- **Room priority**
+  - **Description**: Controls which room sensor the thermostat uses for its temperature reading.
+  - **Options**: **Follow me**, and the name of each paired room sensor (such as "Bedroom" or "Office").
+  - **Available for**: T9 and T10 thermostats with at least one paired room sensor.
 
 ## Sensors
 
 This integration provides the following sensors:
 
-| Name                | Description                                 |
-| ------------------- | ------------------------------------------- |
-| Indoor Temperature  | The reported temperature from the device    |
-| Indoor Humidity     | The reported humidity from the device       |
-| Outdoor Temperature | Lyric's outdoor temperature report          |
-| Outdoor Humidity    | Lyric's outdoor humidity                    |
-| Next Period Time    | The next time the thermostat will change    |
-| Setpoint Status     | A description of the setpoint of the device |
+- **Indoor temperature**
+  - **Description**: The temperature reported by the thermostat.
 
-Additional sensors will be created for each room sensor accessory assigned to a thermostat device, if applicable:
+- **Indoor humidity**
+  - **Description**: The humidity reported by the thermostat.
 
-| Name                 | Description                                                       |
-| -------------------- | ----------------------------------------------------------------- |
-| Room Temperature     | The temperature reported from a room sensor accessory             |
-| Room Humidity        | The humidity reported from a room accessory                       |
+- **Outdoor temperature**
+  - **Description**: The outdoor temperature reported by Lyric.
+
+- **Outdoor humidity**
+  - **Description**: The outdoor humidity reported by Lyric.
+
+- **Next period time**
+  - **Description**: The next time the thermostat switches to another setpoint.
+
+- **Setpoint status**
+  - **Description**: A description of the thermostat's current setpoint, such as _Following Schedule_, _Held Permanently_, or _Held until_ a given time.
+
+- **Schedule status**
+  - **Description**: The thermostat's current schedule status, such as _Resume_.
+
+An extra set of sensors is created for each room sensor accessory paired with a thermostat:
+
+- **Room temperature**
+  - **Description**: The temperature reported by the room sensor accessory.
+
+- **Room humidity**
+  - **Description**: The humidity reported by the room sensor accessory.
+
+- **Room average temperature**
+  - **Description**: The average temperature measured in that room.
+
+## Switches
+
+- **Emergency heat**
+  - **Description**: Turns emergency heat on or off. While it's on, the thermostat's climate entity shows its mode as **Heat**. Turning it off sets the thermostat back to **Heat**.
+  - **Available for**: Thermostats that offer emergency heat as a mode, usually ones controlling a heat pump with backup heat.
+
+{% include integrations/actions.md %}
+
+## Honeywell Lyric automation examples
+
+Use a hold time to keep your home comfortable when your day doesn't match the thermostat's schedule.
+Here is an idea to get you started.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Keep the living room warm during a movie
+
+If you start a movie in the evening, keep the current temperature for 3 hours, so the schedule doesn't lower it halfway through.
+This example is for T-Series thermostats, such as the T5, T6, T9, and T10.
+
+- **Trigger**: Media player started playing
+  - **Target**: Living room TV
+- **Condition**: Time is after 20:00
+- **Action**: Set hold time
+  - **Target**: Living room thermostat
+  - **Time period**: `03:00:00`
+
+{% details "YAML example for keeping the living room warm during a movie" %}
+
+{% example %}
+automation: |
+  alias: "Keep the living room warm during a movie"
+  triggers:
+    - trigger: media_player.started_playing
+      target:
+        entity_id: media_player.living_room_tv
+  conditions:
+    - condition: time
+      after: "20:00:00"
+  actions:
+    - action: lyric.set_hold_time
+      target:
+        entity_id: climate.living_room
+      data:
+        time_period: "03:00:00"
+{% endexample %}
+
+{% enddetails %}
+
+## Removing the integration
+
+This integration follows standard integration removal.
+
+{% include integrations/remove_device_service.md %}
+
+Removing the integration doesn't remove the app you created on the Honeywell developer site.
+It stays in your developer account, under **My Apps** on the [developer site](https://developer.honeywellhome.com). You can leave it there, and use its **Consumer Key** and **Consumer Secret** again if you set up the integration later.

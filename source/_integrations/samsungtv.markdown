@@ -1,63 +1,106 @@
 ---
-title: Samsung Smart TV
 description: Instructions on how to integrate a Samsung Smart TV into Home Assistant.
-ha_category:
-  - Media player
-  - Remote
 ha_release: 0.13
-ha_iot_class: Local Push
-ha_config_flow: true
-ha_codeowners:
-  - '@chemelli74'
-  - '@epenet'
 ha_domain: samsungtv
-ha_ssdp: true
-ha_platforms:
-  - diagnostics
-  - media_player
-  - remote
-ha_zeroconf: true
-ha_dhcp: true
-ha_integration_type: device
-ha_quality_scale: bronze
 ---
 
-The `samsungtv` platform allows you to control a [Samsung Smart TV](https://www.samsung.com/uk/tvs/all-tvs/).
+The **Samsung Smart TV** {% term integration %} allows you to control a [Samsung Smart TV](https://www.samsung.com/uk/tvs/all-tvs/).
+
+Use cases: turn the TV off when everyone leaves home, pause playback when the doorbell rings, switch to a streaming app or HDMI input from a dashboard, or send remote key sequences from an automation.
 
 {% include integrations/config_flow.md %}
 
 {% configuration_basic %}
-  host:
-    description: The IP address of the TV.
-  name:
-    description: The friendly name of the TV.
+Host:
+  description: The hostname or IP address of the TV.
+PIN:
+  description: "The PIN displayed on your TV. Only asked for TVs that use the encrypted protocol (some H and J series models). On other models, accept the authorization popup on the TV instead."
 {% endconfiguration_basic %}
+
+## Supported devices
+
+The following Samsung TV models are known to be supported by the integration:
+
+- Samsung Smart TVs with Tizen operating system (2016 and later)
+- Samsung TVs with WebSocket API support
+- Samsung TV models with both REST API and WebSocket capabilities
+
+For specific model compatibility, check your TV's specifications to ensure it has a smart platform and network connectivity.
+
+## Supported functionality
+
+The Samsung Smart TV integration provides the following entities and functionality:
+
+### Media player
+
+- **Power control**: Turn the TV on and off
+- **Volume control**: Adjust volume and mute/unmute
+- **Channel selection**: Change channels directly by number
+- **Source selection**: Switch between TV, HDMI inputs, and applications
+- **Playback control**: Play and pause media
+- **Next and previous track**: Sent to the TV as channel up and channel down
+
+### Remote
+
+- **Key commands**: Send remote control commands to your TV using standard key codes
+- **Command sequences**: Execute multiple commands in sequence
+- **Extended key support**: Navigation, menu control, and specialized functions
+
+### Diagnostics
+
+- **Device diagnostics**: Troubleshooting information for device connectivity and status
+
+{% include integrations/triggers.md %}
+
+## Samsung Smart TV automation examples
+
+Use the **Device is requested to turn on** trigger to decide how your TV turns on. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Turning on the TV with Wake on LAN
+
+Turn on the TV with a magic packet when you turn on the TV from Home Assistant. This example uses the [Wake on LAN](/integrations/wake_on_lan/) integration, so set that up first.
+
+- **Trigger**: Device
+  - **Device**: Your Samsung TV
+  - **Trigger**: Device is requested to turn on
+- **Action**: Send magic packet
+  - **MAC address**: `aa:bb:cc:dd:ee:ff`
+
+{% details "YAML example for turning on the TV with Wake on LAN" %}
+
+Replace `YOUR_TV_DEVICE_ID` with the device ID of your TV, and `aa:bb:cc:dd:ee:ff` with the MAC address of your TV. To find the device ID, go to {% my devices title="**Settings** > **Devices & services** > **Devices**" %} and select your TV: the device ID is the last part of the page address.
+
+<!-- textlint-disable terminology -->
+{% example %}
+automation: |
+  alias: "Turn on living room TV with Wake on LAN"
+  triggers:
+    - trigger: device
+      device_id: YOUR_TV_DEVICE_ID
+      domain: samsungtv
+      type: samsungtv.turn_on
+  actions:
+    - action: wake_on_lan.send_magic_packet
+      data:
+        mac: "aa:bb:cc:dd:ee:ff"
+{% endexample %}
+<!-- textlint-enable terminology -->
+
+{% enddetails %}
 
 ## Data updates
 
-The **SamsungTV** integration uses a local REST API with a WebSocket notification channel for immediate state information for media metadata, playback progress, volume etc.
+The integration polls every TV every 10 seconds to check if it is on. Depending on the model, it uses the local REST API, the WebSocket connection, or the legacy remote connection.
+If the TV supports UPnP, volume level and mute state are pushed to Home Assistant through UPnP events.
 
 ### Turn on action
 
 If the integration knows the MAC address of the TV from discovery, it will attempt to wake it using wake on LAN when calling turn on. Wake on LAN must be enabled on the TV for this to work. If the TV is connected to a smart strip or requires a more complex turn-on process, a `turn_on` action can be provided that will take precedence over the built-in wake on LAN functionality.
 
 You can create an automation from the user interface, from the device create a new automation and select the  **Device is requested to turn on** automation.
-Automations can also be created using an automation action:
-
-```yaml
-# Example configuration.yaml entry
-wake_on_lan: # enables `wake_on_lan` integration
-
-automation:
-  - alias: "Turn On Living Room TV with WakeOnLan"
-    triggers:
-      - trigger: samsungtv.turn_on
-        entity_id: media_player.samsung_smart_tv
-    actions:
-      - action: wake_on_lan.send_magic_packet
-        data:
-          mac: aa:bb:cc:dd:ee:ff
-```
+For an example that uses Wake on LAN, see the [automation that turns on the TV with Wake on LAN](#automation-turning-on-the-tv-with-wake-on-lan).
 
 Any other [actions](/docs/automation/action/) to power on the device can be configured.
 
@@ -472,7 +515,7 @@ KEY_EXT39|
 KEY_EXT40|
 KEY_EXT41|
 
-Please note that some codes are different on the 2016+ TVs. For example, `KEY_POWEROFF` is `KEY_POWER` on the newer TVs.
+Some codes are different on the 2016+ TVs. For example, `KEY_POWEROFF` is `KEY_POWER` on the newer TVs.
 
 The code list has been extracted from: <https://github.com/kdschlosser/samsungctl> and <https://github.com/jaruba/ha-samsungtv-tizen/blob/master/Key_codes.md>
 {% enddetails %}
@@ -493,22 +536,29 @@ data:
 
 ```
 
-### Known issues and restrictions
+## Known limitations
 
-#### Subnet/VLAN
+### Subnet/VLAN restrictions
 
-Samsung SmartTV does not allow WebSocket connections across different subnets or VLANs. If your TV is not on the same subnet as Home Assistant this will fail.
-It may be possible to bypass this issue by using IP masquerading or a proxy.
+Samsung Smart TVs do not allow WebSocket connections across different subnets or VLANs. If your TV is not on the same subnet as Home Assistant, the integration will fail to establish a connection. It may be possible to bypass this issue by using IP masquerading or a proxy.
 
-#### H and J models
+### H and J models
 
-Some televisions from the H and J series use an encrypted protocol and require manual pairing with the TV. This should be detected automatically when attempting to send commands using the WebSocket connection, and trigger the corresponding authentication flow.
+Some televisions from the H and J series use an encrypted protocol and require manual pairing with the TV. This is automatically detected when attempting to send commands using the WebSocket connection, and will trigger the corresponding authentication flow.
 
-#### Samsung TV keeps asking for permission
+## Troubleshooting
+
+### Samsung TV keeps asking for permission
 
 The default setting on newer televisions is to ask for permission on every connection attempt.
-To avoid this behavior, please ensure that you adjust this to `First time only` in the `Device connection manager > Access notification` settings of your television.
-It is also recommended to cleanup the previous attempts in `Device connection manager > Device list`
+
+#### Resolution
+
+1. On your TV, navigate to **Device connection manager** > **Access notification**.
+2. Change the setting to **First time only**.
+3. In **Device connection manager** > **Device list**, clean up any previous connection attempts from Home Assistant.
+
+After making these changes, the TV should no longer ask for permission on each connection.
 
 ## Removing the integration
 

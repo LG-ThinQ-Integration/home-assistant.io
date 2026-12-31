@@ -1,31 +1,18 @@
 ---
-title: GoodWe Inverter
 description: Instructions on how to connect your GoodWe Inverter to Home Assistant.
-ha_category:
-  - Energy
-  - Sensor
-ha_iot_class: Local Polling
-ha_config_flow: true
 ha_release: 2022.2
-ha_codeowners:
-  - '@mletenay'
-  - '@starkillerOG'
 ha_domain: goodwe
-ha_platforms:
-  - button
-  - diagnostics
-  - number
-  - select
-  - sensor
-ha_integration_type: integration
+related:
+  - docs: /integrations/modbus/
+    title: Modbus
 ---
 
-The GoodWe integration will poll a [GoodWe](http://www.goodwe.com/) solar inverter over the local network and present its runtime values as sensors in Home Assistant.
+The **GoodWe** {% term integration %} will poll a [GoodWe](http://www.goodwe.com/) solar inverter over the local network and present its runtime values as sensors in Home Assistant.
 
 It works with GoodWe ET, EH, BT, BH, ES, EM, DT, MS, D-NS, XS and BP families of inverters. Different inverter families/models expose different sets of sensors, the newer models have usually broader support.
 
 {% note %}
-If you can't communicate with the inverter despite your model is listed above, it is possible you have an old ARM firmware version. You should ask manufacturer support to upgrade your ARM firmware (not just inverter firmware) to be able to communicate with the inverter via UDP.
+If you can't communicate with the inverter even though your model is listed above, ensure the Modbus TCP option is enabled on the communication dongle. It is also possible you have an old ARM firmware version. You should ask manufacturer support to upgrade your ARM firmware (not just inverter firmware) to be able to communicate with the inverter via UDP.
 
 It may work on other inverter families as well, as long as they listen on UDP port 8899 and respond to one of the supported communication protocols. In general, if you can communicate with the inverter via an official mobile application (PvMaster, SolarGo), it is very likely the integration will work too.
 {% endnote %}
@@ -41,20 +28,7 @@ For the other inverter families, if such sensors are not directly available by t
 
 ## Inverter polling interval
 
-The integration will poll the inverter for new values every 10 seconds. If you wish to receive fresh inverter data less (or more) frequently, you can disable the automatic refresh in the integration's system options (Enable polling for updates) and create your own automation with your desired polling frequency.
-
-```yaml
-- alias: "Goodwe inverter data polling"
-  triggers:
-    - trigger: time_pattern
-      hours: "*"
-      minutes: "*"
-      seconds: "/30"
-  actions:
-    - action: homeassistant.update_entity
-      target:
-        entity_id: sensor.ppv
-```
+The integration will poll the inverter for new values every 10 seconds. If you wish to receive fresh inverter data less (or more) frequently, you can disable the automatic refresh in the integration's system options (Enable polling for updates) and create your own automation with your desired polling frequency. For an example, see the [GoodWe Inverter automation examples](#goodwe-inverter-automation-examples).
 
 {% note %}
 It has been observed in some rare situations that frequent polling conflicts with updates to the Goodwe SEMS cloud portal and do not receive any updates anymore. Reducing polling frequency to 30 seconds or 1 minute seems to help in such cases.
@@ -65,3 +39,36 @@ For more detailed steps on how to define a custom polling interval, follow the p
 ### Defining a custom polling interval
 
 {% include common-tasks/define_custom_polling.md %}
+
+## GoodWe Inverter automation examples
+
+Use an automation to poll your inverter at your own interval. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Poll the inverter every 30 seconds
+
+Update the inverter data every 30 seconds. Turn off the default polling first, as described in [Defining a custom polling interval](#defining-a-custom-polling-interval).
+
+- **Trigger**: Time pattern
+  - **Seconds**: `/30`
+- **Action**: Update entity
+  - **Entities to update**: Your inverter's PV power sensor (`sensor.ppv`)
+
+{% details "YAML example for polling the inverter" %}
+
+Replace the entity ID with the one of a sensor of your inverter.
+
+{% example %}
+automation: |
+  alias: "GoodWe inverter data polling"
+  triggers:
+    - trigger: time_pattern
+      seconds: "/30"
+  actions:
+    - action: homeassistant.update_entity
+      target:
+        entity_id: sensor.ppv
+{% endexample %}
+
+{% enddetails %}

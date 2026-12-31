@@ -1,22 +1,32 @@
 ---
-title: "Help"
-description: "If you need help or have a question..."
+title: "Get help with Home Assistant"
+description: "Get help with Home Assistant from troubleshooting guides, the community forum, the Discord chat server, social channels, and the official issue trackers."
 ---
 
-There are various ways to get in touch with the Home Assistant community. It doesn't matter if you have a question, need help, want to request a feature, or just say 'Hi'.
+Home Assistant has one of the largest and most active smart home communities on the internet. Whether you have a question, need help with a setup, want to request a feature, or just want to say hi, there are plenty of places to get in touch.
+
+## Setup and sign-in troubleshooting
+
+If you just installed Home Assistant and can't open it in your browser or sign in, start with these guides:
+
+- [Onboarding Home Assistant](/getting-started/onboarding/): Open Home Assistant for the first time, create your owner account, and finish the initial setup.
+- [Troubleshooting installation problems](/installation/troubleshooting/): Fix connection issues when `http://homeassistant.local/` or `http://homeassistant.local:8123/` does not open, including how to find and use your device's IP address.
+- [Help, I'm locked out!](/docs/locked_out/): Regain access if you already created an account and forgot your username or password.
+- [General troubleshooting](/docs/troubleshooting_general/): Recover from configuration errors, recovery mode, or startup problems.
 
 ## Communication channels
 
 - [Forum][forum]
 - [Discord Chat Server][discord] for general Home Assistant discussions and questions.
+- Follow us on Bluesky, use [@home-assistant.io][bluesky]
 - Follow us on Mastodon, use [@homeassistant@fosstodon.org][mastodon]
 - Follow us on X, use [@home_assistant][x-twitter]
 - Join the [Facebook community][facebook]
 - Join the Reddit in [/r/homeassistant][reddit]
 
-## Bugs, Feature requests, and alike
+## Bugs and feature requests
 
-Have you found an issue in your Home Assistant installation? Please report it. Reporting it makes it easy to track and ensures that it gets fixed. For more details please refer to [Reporting issues](/help/reporting_issues/) page.
+Have you found an issue in your Home Assistant installation? Please report it. Reporting it makes it easy to track and ensures that it gets fixed. For more details, refer to the [Reporting issues](/help/reporting_issues/) page.
 
 - [Feature requests](https://github.com/orgs/home-assistant/discussions) (Don't post feature requests in the issue trackers. Thanks!)
 - [Issue tracker Home Assistant Core](https://github.com/home-assistant/core/issues)
@@ -27,7 +37,7 @@ Have you found an issue in your Home Assistant installation? Please report it. R
 - [Issue tracker Home Assistant iOS App](https://github.com/home-assistant/ios/issues)
 - [Issue tracker website & documentation](https://github.com/home-assistant/home-assistant.io/issues)
 
-## Videos, talks, workshops and alike
+## Videos, talks, and workshops
 
 - [PyconFR 2018 - Faire de la domotique libriste avec Python](https://www.youtube.com/watch?v=Eu6umBJ51I4) (French) ([Slides](https://hackmd.io/p/BJTSyDkqm)) - October 2018
 - [Automate your home with Home Assistant](https://www.youtube.com/watch?v=SSrgi4iHGbs) at [foss-north 2018](https://foss-north.se/2018/speakers-and-talks.html#jparadies) - March 2018
@@ -94,3 +104,4 @@ Don't miss the regular [Home Assistant podcasts](https://hasspodcast.io/).
 [facebook]: https://www.facebook.com/homeassistantio
 [reddit]: https://reddit.com/r/homeassistant
 [discord]: /join-chat
+[bluesky]: https://bsky.app/profile/home-assistant.io

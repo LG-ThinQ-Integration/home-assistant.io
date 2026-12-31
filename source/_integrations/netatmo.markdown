@@ -1,43 +1,12 @@
 ---
-title: Netatmo
 description: Instructions on how to integrate Netatmo integration into Home Assistant.
-ha_category:
-  - Binary sensor
-  - Button
-  - Camera
-  - Climate
-  - Cover
-  - Environment
-  - Fan
-  - Hub
-  - Light
-  - Media source
-  - Sensor
-  - Switch
-  - Weather
 ha_release: '0.20'
-ha_iot_class: Cloud Polling
-ha_codeowners:
-  - '@cgtobi'
-ha_config_flow: true
 ha_domain: netatmo
-ha_homekit: true
-ha_platforms:
-  - binary_sensor
-  - button
-  - camera
-  - climate
-  - cover
-  - diagnostics
-  - fan
-  - light
-  - select
-  - sensor
-  - switch
-ha_integration_type: hub
 ---
 
-The Netatmo integration platform is the main integration to integrate all Netatmo related platforms.
+[Netatmo](https://www.netatmo.com/) is a smart home brand from the Legrand group that makes connected devices for the home, including weather stations, indoor and outdoor cameras, video doorbells, smart thermostats and radiator valves, air quality monitors, and Legrand and BTicino electrical products such as switches, dimmers, and power plugs.
+
+The **Netatmo** {% term integration %} connects these devices to Home Assistant, so you can monitor and control your Netatmo products alongside the rest of your smart home. It communicates with Netatmo's cloud service, so an active internet connection and a Netatmo account are required.
 
 There is currently support for the following device types within Home Assistant:
 
@@ -52,6 +21,16 @@ There is currently support for the following device types within Home Assistant:
 - [Switch](#switch)
 - [Webhook Events](#webhook-events)
 
+## Prerequisites
+
+Before you set up the integration, make sure you have the following:
+
+- A Netatmo account. If you don't have one yet, create one in the Netatmo app or on the [Netatmo website](https://www.netatmo.com/) and add your devices there first.
+- At least one Netatmo device set up and working in the Netatmo app.
+- An active internet connection. The integration talks to Netatmo's cloud service, so your devices need to be reachable through your Netatmo account.
+
+To receive instant updates through [webhook events](#webhook-events), your Home Assistant instance needs to be reachable from the internet. This is optional, but recommended for the best responsiveness. See [Webhook Events](#webhook-events) for setup requirements and limitations.
+
 {% include integrations/config_flow.md %}
 
 ### Extra configuration of the integration
@@ -62,20 +41,23 @@ In the dialog, it is possible to create, edit and remove public weather sensors.
 
 To edit an existing area, enter its name and follow the dialog.
 
+By default, the opening entity *device class* (e.g. `door`, `window`) shows up as best match to Netatmo configuration. You can manually change its icon (e.g. `mdi:cupboard` for `furniture`) to better match the real appliance when no matching device class in Home Assistant.
+
 ## Binary sensor
 
-The `netatmo` binary sensor platform is showing the connectivity for the [Netatmo Smart Home Weather Station](https://www.netatmo.com/smart-weather-station).
+The binary sensor platform shows connectivity entities for the [Netatmo Smart Home Weather Station](https://www.netatmo.com/smart-weather-station).
+It also exposes [Netatmo Smart Door and Window Sensors](https://www.netatmo.com/smart-door-and-window-sensors) as *opening* binary sensors (open/closed) and provides additional connectivity entity.
 
 ## Button
 
 The `netatmo` button sensor platform provides support for moving compatible shutters to a preferred position.
-Not all covers support this functionality, and we cannot automatically determine the capability, so these entities are disabled by default.
+Not all covers support this functionality, and we cannot automatically determine the capability, so these entities are [disabled by default](/docs/configuration/customizing-entities/#disabling-or-enabling-an-entity).
 
 ## Camera
 
 The `netatmo` camera platform is consuming the information provided by a [Netatmo Smart Indoor](https://www.netatmo.com/smart-indoor-camera), [Outdoor](https://www.netatmo.com/smart-outdoor-camera) and [Netatmo Smart Video Doorbell](https://www.netatmo.com/smart-video-doorbell) camera. This integration allows you to view the current live stream created by the camera (exception: video doorbell).
 
-The doorbell is currently not supported with the Home Assistant Cloud link mode (configured in the integration). Please use a [Netatmo dev account](#development--testing-with-your-own-client-id). Note that: if you have already created the Netatmo integration, you must remove it and configure it with the Netatmo dev account as explained in the previous link. Then you will see a Smart Doorbell device with a camera sensor.
+The doorbell is currently not supported with the Home Assistant Link mode (configured in the integration). Please use a [Netatmo dev account](#development--testing-with-your-own-client-id). Note that: if you have already created the Netatmo integration, you must remove it and configure it with the Netatmo dev account as explained in the previous link. Then you will see a Smart Doorbell device with a camera sensor.
 
 ## Climate
 
@@ -87,7 +69,7 @@ The `netatmo` cover platform provides support for Bubendorff shutters.
 
 ## Fan
 
-The `netatmo` fan plaform provides support for Legrand centralized ventilation control.
+The `netatmo` fan platform provides support for Legrand centralized ventilation control.
 
 ## Light
 
@@ -103,92 +85,7 @@ The `netatmo` sensor platform is consuming the information provided by a [Netatm
 
 The `netatmo` switch platform provides support for Legrand/BTicino switches and power plugs.
 
-## Actions
-
-### Set Outdoor Camera Light Mode
-
-`set_camera_light_mode`
-
-Set the outdoor camera light mode.
-
-| Data attribute | Required | Description                |
-| ---------------------- | -------- | -------------------------- |
-| `camera_light_mode`    | Yes      | Outdoor camera light mode. |
-
-### Set Schedule
-
-`set_schedule`
-
-Set the heating schedule.
-
-| Data attribute | Required | Description                           |
-| ---------------------- | -------- | ------------------------------------- |
-| `schedule_name`        | Yes      | The name of the schedule to activate. |
-
-### Set preset mode with end date & time
-
-`set_preset_mode_with_end_datetime`
-
-Set the preset mode for a Netatmo climate device. The preset mode must match a preset mode configured at Netatmo.
-
-| Data attribute | Required | Description                                                 |
-| ---------------------- | -------- | ----------------------------------------------------------- |
-| `preset_mode`          | Yes      | Climate preset mode such as Schedule, Away, or Frost Guard. |
-| `end_datetime`         | Yes      | Date & time until which the preset will be active.          |
-
-### Set temperature with end date & time
-
-`set_temperature_with_end_datetime`
-
-Sets the target temperature for a Netatmo climate device with an end date & time.
-
-| Data attribute | Required | Description                                              |
-| ---------------------- | -------- | -------------------------------------------------------- |
-| `target_temperature`   | Yes      | The target temperature for the device.                   |
-| `end_datetime`         | Yes      | Date & time the target temperature will be active until. |
-
-### Set temperature with time period
-
-`set_temperature_with_time_period`
-
-Sets the target temperature for a Netatmo climate device as well as the time period during which this target temperature applies.
-
-| Data attribute | Required | Description                                                 |
-| ---------------------- | -------- | ----------------------------------------------------------- |
-| `target_temperature`   | Yes      | The target temperature for the device.                      |
-| `time_period`          | Yes      | Time period during which the target temperature is applied. |
-
-### Clear temperature setting
-
-`clear_temperature_setting`
-
-Clears any temperature setting for a Netatmo climate device reverting it to the current preset or schedule.
-
-### Set Person Home
-
-`set_persons_home`
-
-Set a list of persons as at home. Person's name must match a name known by the Netatmo Smart Indoor Camera.
-
-| Data attribute | Required | Description    |
-| ---------------------- | -------- | -------------- |
-| `persons`              | Yes      | List of names. |
-
-### Set Person Away
-
-`set_person_away`
-
-Set a person away. If no person is set the home will be marked as empty. Person's name must match a name known by the Netatmo Smart Indoor Camera.
-
-| Data attribute | Required | Description    |
-| ---------------------- | -------- | -------------- |
-| `person`               | Yes      | Person's name. |
-
-### (Un-)Register Webhooks
-
-`register_webhook` and `unregister_webhook`
-
-Actions to manually register and unregister the webhook.
+{% include integrations/actions.md %}
 
 ## Webhook Events
 
@@ -196,7 +93,7 @@ The Netatmo backend sends instant events to Home Assistant by using webhooks whi
 [Netatmo Smart Indoor Air Quality Monitor](https://www.netatmo.com/smart-indoor-air-quality-monitor) or [Netatmo Public Weather Stations](https://weathermap.netatmo.com/).
 
 {% warning %}
-Netatmo webhook events have known issues with Home Assistant Cloud Link.
+Netatmo webhook events have known issues with Home Assistant Link.
 It is therefore recommended to use [an individual development account](#development--testing-with-your-own-client-id).
 {% endwarning %}
 
@@ -206,28 +103,80 @@ Events coming in from Netatmo will be available as an event in Home Assistant an
 
 You can find the available event types at the [official Netatmo API documentation](https://dev.netatmo.com/apidocumentation/security#events).
 
-Example:
+For examples, see the [Netatmo automation examples](#netatmo-automation-examples).
 
-```yaml
-# Example automation for webhooks based Netatmo events
-- alias: "Netatmo event example"
-  description: "Count all events pushed by the Netatmo API"
+## Device triggers
+
+In addition to the raw [webhook events](#webhook-events), the Netatmo integration provides device triggers that you can select in the automation editor.
+Go to {% my automations title="**Settings** > **Automations & scenes**" %}, create or open an automation, then select **Add trigger** > **Device**.
+These triggers wrap the underlying `netatmo_event` types for supported devices.
+
+The following device triggers are available:
+
+- **Smart Indoor Camera**
+  - Detected movement
+  - Detected a person
+  - Detected a person has left
+  - Detected an alarm
+- **Smart Outdoor Camera**
+  - Detected an outdoor event
+  - Detected a human
+  - Detected an animal
+  - Detected a vehicle
+- **Smart Thermostat** and **Smart Valve**
+  - Target temperature set manually
+  - Has resumed its schedule
+  - Switched to "{subtype}" (subtype: Schedule, Frost guard, or Away)
+
+## Netatmo automation examples
+
+Use the Netatmo webhook events to react to what your cameras and sensors detect. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Counting Netatmo events
+
+Count all events that the Netatmo API pushes to Home Assistant, with a [counter](/integrations/counter/) helper.
+
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+- **Action**: Increment counter
+  - **Target**: Event counter (`counter.event_counter`)
+
+{% details "YAML example for counting Netatmo events" %}
+
+Replace the entity ID with the one of your counter.
+
+{% example %}
+automation: |
+  alias: "Netatmo event example"
   triggers:
     - trigger: event
       event_type: netatmo_event
   actions:
     - action: counter.increment
-      entity_id: counter.event_counter
-```
+      target:
+        entity_id: counter.event_counter
+{% endexample %}
 
-Example:
+{% enddetails %}
 
-{% raw %}
+### Automation: Notifying on movement at home
 
-```yaml
-# Example automation for Netatmo Welcome
-- alias: "Motion at home"
-  description: "Motion detected at home"
+Create a notification when a Netatmo Smart Indoor Camera detects movement.
+
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+  - **Event data**: `type: movement`
+- **Action**: Create persistent notification
+  - **Title**: `Netatmo event`
+  - **Message**: The event message and home name, using the template from the YAML example
+
+{% details "YAML example for a notification on movement at home" %}
+
+{% example %}
+automation: |
+  alias: "Motion at home"
   triggers:
     - trigger: event
       event_type: netatmo_event
@@ -236,46 +185,68 @@ Example:
   actions:
     - action: persistent_notification.create
       data:
-        message: >
-          {{ trigger.event.data["data"]["message"] }}  
-          at {{ trigger.event.data["data"]["home_name"] }}
         title: "Netatmo event"
-```
+        message: >
+          {{ trigger.event.data.data.message }}
+          at {{ trigger.event.data.data.home_name }}
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
-Example:
+### Automation: Notifying when a person is detected outside
 
-{% raw %}
+Create a notification when a Netatmo Smart Outdoor Camera detects a person. To react to animals or vehicles instead, use the `animal` or `vehicle` type.
 
-```yaml
-# Example automation for Netatmo Presence
-- alias: "Motion at home"
-  description: "Motion detected at home"
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+  - **Event data**: `type: human`
+- **Action**: Create persistent notification
+  - **Title**: `Netatmo event`
+  - **Message**: The event message and home name, using the template from the YAML example
+
+{% details "YAML example for a notification when a person is detected outside" %}
+
+{% example %}
+automation: |
+  alias: "Person detected outside"
   triggers:
     - trigger: event
       event_type: netatmo_event
       event_data:
-        type: human # other possible types: animal, vehicle
+        type: human
   actions:
     - action: persistent_notification.create
       data:
+        title: "Netatmo event"
         message: >
-          {{ trigger.event.data["data"]["message"] }}  
-          at {{ trigger.event.data["data"]["home_name"] }}
-        title: Netatmo event
-```
+          {{ trigger.event.data.data.message }}
+          at {{ trigger.event.data.data.home_name }}
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
-Example:
+### Automation: Notifying when a door or window opens or moves
 
-{% raw %}
+Create a notification that says which door or window was opened or moved.
 
-```yaml
-# Example automation
-- alias: "Door or window open or movement"
-  description: "Notifies which door or window is open or was moved"
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+  - **Event data**: `type: tag_open`
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+  - **Event data**: `type: tag_big_move`
+- **Trigger**: Manual event received
+  - **Event type**: `netatmo_event`
+  - **Event data**: `type: tag_small_move`
+- **Action**: Create persistent notification
+  - **Title**: `Netatmo event`
+  - **Message**: The event message, using the template from the YAML example
+
+{% details "YAML example for a notification when a door or window opens or moves" %}
+
+{% example %}
+automation: |
+  alias: "Door or window open or movement"
   triggers:
     - trigger: event
       event_type: netatmo_event
@@ -292,12 +263,11 @@ Example:
   actions:
     - action: persistent_notification.create
       data:
-        message: >
-          {{ trigger.event.data["data"]["message"] }}
         title: "Netatmo event"
-```
+        message: "{{ trigger.event.data.data.message }}"
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
 ## Development / Testing with your own client ID
 
@@ -323,8 +293,14 @@ During the process you have to choose the new Application Credentials name.
 
 ### Receiving events
 
-To confirm your Home Assistant instance is receiving events via webhooks, you can listen to `netatmo_event` in {% my developer_events title="Developer Tools -> Events" %}.
+To confirm your Home Assistant instance is receiving events via webhooks, you can listen to `netatmo_event` in {% my tools_events title="**Settings** > **Tools** > **Events**" %}.
 
 ### Light
 
-If the lights show as unavailable the issue usually is that webhook is banned by Netatmo. To solve that [unregister](#un-register-webhooks) the webhook, go to the [Netatmo Developer Page](https://dev.netatmo.com/) to unban your webhook and then [register](#un-register-webhooks) the webhook.
+If the lights show as unavailable, the webhook has likely been banned by Netatmo. To resolve this, go to the [Netatmo Developer Page](https://dev.netatmo.com/) to unban your webhook, and then reload the integration.
+
+## Removing the integration
+
+This integration follows standard integration removal. No extra steps are required.
+
+{% include integrations/remove_device_service.md %}

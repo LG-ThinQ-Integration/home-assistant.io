@@ -1,31 +1,7 @@
 ---
-title: IronOS
 description: Instructions on how to integrate IronOS-based Pinecil V2 devices with Home Assistant.
-ha_category:
-  - Binary sensor
-  - Button
-  - Number
-  - Select
-  - Sensor
-  - Switch
-  - Update
-ha_iot_class: Local Polling
 ha_release: 2024.8
-ha_config_flow: true
-ha_codeowners:
-  - '@tr4nt0r'
 ha_domain: iron_os
-ha_integration_type: integration
-ha_platforms:
-  - binary_sensor
-  - button
-  - diagnostics
-  - number
-  - select
-  - sensor
-  - switch
-  - update
-ha_quality_scale: platinum
 ---
 
 The **IronOS** {% term integration %} seamlessly connects Home Assistant with PINE64's Pinecil V2 soldering irons, allowing for remote monitoring and control. This integration provides real-time updates on temperature, power, and various other settings and diagnostic information.
@@ -40,11 +16,17 @@ The IronOS integration lets you monitor and control your smart soldering iron fr
 
 ## Minimum requirements
 
-- **Pinecil V2** requires IronOS v2.21 or higher to connect to Home Assistant. Please refer to the [Pinecil Wiki](https://wiki.pine64.org/wiki/Pinecil_Firmware#Overview) for update instructions.
+- **Pinecil V2** requires IronOS v2.21 or higher to connect to Home Assistant. Please refer to the [Pinecil documentation](https://pine64.org/documentation/Pinecil/Firmware/) for update instructions.
 
 ## Prerequisites
 
 The IronOS integration requires your device to be within Bluetooth range of Home Assistant, which must be equipped with a [Bluetooth adapter](/integrations/bluetooth/). If the device is out of range, an [ESPHome Bluetooth proxy](https://esphome.io/projects/?type=bluetooth) can be placed within range. In this case, a Bluetooth adapter on Home Assistant is not required.
+
+Starting with IronOS v2.23, Bluetooth is turned off by default. To turn it on:
+
+1. On the soldering iron, open the settings menu.
+2. Go to **Advanced settings**.
+3. Turn on **Bluetooth**.
 
 Home Assistant will detect nearby IronOS devices. Discovered devices will show up on {% my integrations title="Settings > Devices & services" %} in the discovered section.
 
@@ -59,7 +41,7 @@ Home Assistant will detect nearby IronOS devices. Discovered devices will show u
 
 ## Number controls
 
-- **Setpoint temperature:** Allows to set the desired target temperature for the soldering iron tip.
+- **Setpoint temperature:** Allows you to set the desired target temperature for the soldering iron tip.
 
 ## Binary sensors
 
@@ -79,7 +61,7 @@ Home Assistant will detect nearby IronOS devices. Discovered devices will show u
 - **Raw tip voltage:** Measures the raw voltage at the soldering iron's thermocouple, which is then offset compensated and converted to the tip temperature.
 - **Tip resistance:** Indicates the resistance of the currently inserted soldering iron tip (for example, "6.2 Ω" for short tips, "8 Ω" for normal tips)
 - **Uptime:** Tracks the total operating time of the soldering iron since its last power-on.
-- **Hall effect strength:** (Optional) This feature requires the device to be [modified with a hall effect sensor](https://wiki.pine64.org/wiki/Pinecil_Hall_Effect_Sensor). If a neodymium magnet is attached to the stand, it enables proximity detection and can be utilized to calibrate when the iron enters sleep mode based on its proximity to the stand.
+- **Hall effect strength:** (Optional) This feature requires the device to be [modified with a hall effect sensor](https://pine64.org/documentation/Pinecil/Modifications/Hall_effect_sensor/). If a neodymium magnet is attached to the stand, it enables proximity detection and can be utilized to calibrate when the iron enters sleep mode based on its proximity to the stand.
 
 ## Update
 
@@ -130,7 +112,7 @@ The following controls allow you to customize the settings and options for your 
 - **Power Delivery timeout:** Defines how long the firmware will attempt to negotiate USB-PD before switching to Quick Charge. Lower values are recommended for faster PD negotiation.
 - **Power limit:** Sets a custom wattage cap for the device to maintain the **average** power below this value. Note: Peak power cannot be controlled. When using USB-PD, the limit will be the lower of this setting and the power supply's advertised wattage.
 - **Quick Charge voltage:** Adjusts the maximum voltage for Quick Charge negotiation. Does not affect USB-PD. Ensure the setting aligns with the current rating of your power supply for safety.
-- **Power Delivery 3.1 EPR (Extended Power Range):** Enables EPR mode, allowing input voltages up to 28V with a [compatible USB-C power supply](https://wiki.pine64.org/wiki/Pinecil_Power_Supplies#EPR_PD3.1,_140W_Chargers). Options are *on*, *off*, and *safe* (does not dynamically request more power). The *safe* option requires IronOS v2.23 or higher.
+- **Power Delivery 3.1 EPR (Extended Power Range):** Enables EPR mode, allowing input voltages up to 28V with a [compatible USB-C power supply](https://pine64.org/documentation/Pinecil/Power_supplies/Power_supplies/#epr-pd31-140w-chargers). Options are *on*, *off*, and *safe* (does not dynamically request more power). The *safe* option requires IronOS v2.23 or higher.
 
 ### Advanced settings
 
@@ -145,52 +127,64 @@ These settings are intended for technically experienced users and require carefu
 - **Save settings:** Saves the current configuration to apply it permanently. Use this after making changes to ensure they persist across device reboots.
 - **Restore default settings:** Resets all configuration options to their factory defaults. Note: This action cannot be undone, and all custom settings will be lost. To preserve custom settings, create a {% term scene %} before restoring defaults.
 
-## Automations
+## IronOS automation examples
 
-Get started with this automation example for IronOS with a ready-to-use blueprint!
+Use the IronOS sensors to control other devices while you solder. You can import this example as a ready-to-use blueprint, or create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
 
-### Soldering fume extractor automation
+{% include docs/paste_yaml_tip.md %}
 
-Automatically activate the fume extractor when soldering begins and deactivate it when the soldering iron is idle.
+### Automation: Soldering fume extractor
 
-{% my blueprint_import badge blueprint_url="<https://community.home-assistant.io/t/ironos-soldering-fume-extractor-automation-pinecil-v2/802156>" %}
+Turn on the fume extractor when soldering begins, and turn it off when the soldering iron is idle.
 
-{% details "Example YAML configuration" %}
+<!-- markdownlint-disable MD034 -->
+{% my blueprint_import badge blueprint_url="https://community.home-assistant.io/t/ironos-soldering-fume-extractor-automation-pinecil-v2/802156" %}
+<!-- markdownlint-enable MD034 -->
 
-{% raw %}
+- **Trigger**: State changed
+  - **Entity**: Pinecil Operating mode (`sensor.pinecil_operating_mode`)
+  - **To**: Soldering
+  - **Trigger ID**: `start soldering`
+- **Trigger**: State changed
+  - **Entity**: Pinecil Operating mode (`sensor.pinecil_operating_mode`)
+  - **From**: Soldering
+  - **To**: Idle
+  - **Trigger ID**: `stop soldering`
+- **Action**: If-then
+  - **If**: Triggered by `start soldering`
+  - **Then**: Turn on switch, with the target Fume extractor (`switch.fume_extractor`)
+  - **Else**: Turn off switch, with the target Fume extractor (`switch.fume_extractor`)
 
-```yaml
-triggers:
-  - trigger: state
-    entity_id: sensor.pinecil_operating_mode
-    to: soldering
-    id: start soldering
-    from:
-  - trigger: state
-    entity_id: sensor.pinecil_operating_mode
-    from: soldering
-    to: idle
-    id: stop soldering
-actions:
-  - if:
-      - condition: trigger
-        id:
-          - start soldering
-    then:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.fume_extractor
-  - if:
-      - condition: trigger
-        id:
-          - stop soldering
-    then:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.fume_extractor
-```
+{% details "YAML example for a soldering fume extractor" %}
 
-{% endraw %}
+Replace the entity IDs with the ones of your soldering iron and fume extractor.
+
+{% example %}
+automation: |
+  alias: "Soldering fume extractor"
+  triggers:
+    - trigger: state
+      entity_id: sensor.pinecil_operating_mode
+      to: soldering
+      id: start soldering
+    - trigger: state
+      entity_id: sensor.pinecil_operating_mode
+      from: soldering
+      to: idle
+      id: stop soldering
+  actions:
+    - if:
+        - condition: trigger
+          id: start soldering
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.fume_extractor
+      else:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.fume_extractor
+{% endexample %}
 
 {% enddetails %}
 

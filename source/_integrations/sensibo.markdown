@@ -1,37 +1,7 @@
 ---
-title: Sensibo
 description: Instructions on how to integrate Sensibo A/C controller into Home Assistant.
-ha_category:
-  - Binary sensor
-  - Button
-  - Climate
-  - Fan
-  - Number
-  - Select
-  - Sensor
-  - Switch
-  - Update
 ha_release: 0.44
-ha_iot_class: Cloud Polling
-ha_config_flow: true
-ha_codeowners:
-  - '@andrey-git'
-  - '@gjohansson-ST'
 ha_domain: sensibo
-ha_platforms:
-  - binary_sensor
-  - button
-  - climate
-  - diagnostics
-  - number
-  - select
-  - sensor
-  - switch
-  - update
-ha_homekit: true
-ha_dhcp: true
-ha_integration_type: integration
-ha_quality_scale: platinum
 ---
 
 The **Sensibo** {% term integration %} integrates [Sensibo](https://sensibo.com) devices into Home Assistant.
@@ -68,7 +38,7 @@ API key:
 
 {% note %}
 
-Some entities are disabled by default, so you need to [enable them](/common-tasks/general/#to-enable-or-disable-a-single-entity) to use them.
+Some entities are disabled by default, so you need to [enable them](/docs/configuration/customizing-entities/#disabling-or-enabling-an-entity) to use them.
 
 Depending on device support, some entities might not be available as the device does not support them.
 
@@ -164,241 +134,77 @@ Depending on device support, some entities might not be available as the device 
 - **Main sensor**: Is the connected motion sensor the main sensor for the connected Air device.
 - **Room occupied**: Is there presence in the room of the connected Air device.
 
-## Actions
+{% include integrations/actions.md %}
 
-### Get device mode capabilities
+## Sensibo automation examples
 
-As the below custom actions [Full state](#set-full-state) and [Climate react](#enable-climate-react) both require their inputs to match the API requirements precisely, this custom action will provide the capabilities for the device for a certain HVAC mode to help the users on using those actions properly.
+Use the Sensibo actions to control your HVAC device from your automations. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using one of the following examples.
 
-**Action configuration:**
+{% include docs/paste_yaml_tip.md %}
 
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-HVAC mode:
-  description: Select the HVAC mode for which you want to get the capabilities.
-{% endconfiguration_basic %}
+### Automation: Starting a 30-minute timer when you get home
 
-**Proposed action use:**
+Start a 30-minute timer on the HVAC device when you arrive home.
 
-1. Go to [Developer Tools](https://my.home-assistant.io/redirect/server_controls/).
-2. Switch to the **Actions** page.
-3. Use the `sensibo.get_device_capabilities` action.
-4. Select the `climate` entity as the target.
-5. Select the `hvac_mode` from the available list.
-6. Select **Perform action** to retrieve the available options.
-7. Copy the case-sensitive options as needed to other action calls, automations or scripts.
+- **Trigger**: Zone entered
+  - **Target**: Me (`person.me`)
+  - **Zone**: Home (`zone.home`)
+- **Action**: Enable timer
+  - **Target**: Your HVAC device (`climate.hvac_device`)
+  - **Minutes**: `30`
 
-### Set full state
+{% details "YAML example for starting a 30-minute timer when you get home" %}
 
-You can send a full state command to **Sensibo** instead of single commands using the `sensibo.full_state` action.
+Replace the entity IDs with the ones of your person and Sensibo device.
 
-{% note %}
-
-All fields are required to be according to Sensibo API specifications and are case-sensitive.
-
-Only provide the fields which are supported by the device.
-
-{% endnote %}
-
-**Action configuration:**
-
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-HVAC mode:
-  description: Select the HVAC mode for which you want to get the capabilities.
-Target temperature:
-  description: Provide a target temperature if applicable.
-Fan mode:
-  description: Provide a fan mode if applicable.
-Swing mode:
-  description: Provide a swing mode if applicable.
-Horizontal swing mode:
-  description: Provide a horizontal swing mode if applicable.
-Light:
-  description: Provide a setting for the light if applicable.
-{% endconfiguration_basic %}
-
-{% tip %}
-
-Use the [Get device mode capabilities](#get-device-mode-capabilities) action to provide a list of capabilities.
-
-{% endtip %}
-
-### Assume state
-
-An HVAC device often has a manual remote or other means of control which can put **Sensibo** out of sync with the HVAC device.
-
-Use the `sensibo.assume_state` action to tell **Sensibo** if the HVAC device is currently on or off without sending a control to the actual device.
-
-**Action configuration:**
-
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-State:
-  description: Select if the HVAC device is on or off.
-{% endconfiguration_basic %}
-
-### Enable Pure Boost
-
-You can configure your Pure Boost settings using the `sensibo.enable_pure_boost` action.
-
-{% note %}
-
-AC integration and Geo integration needs to be pre-configured via the app before first use.
-
-{% endnote %}
-
-**Action configuration:**
-
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-AC integration:
-  description: Integrate with a HVAC device.
-Geo integration:
-  description: Integrate with presence.
-Indoor air quality:
-  description: Integrate with indoor air quality.
-Outdoor air quality:
-  description: Integrate with outdoor air quality.
-Sensitivity:
-  description: Set the sensitivity to `Normal` or `Sensitive`.
-{% endconfiguration_basic %}
-
-### Enable timer
-
-You can enable a timer to turn the HVAC device on or off for a certain time, using the `sensibo.enable_timer` action that is provided.
-
-**Action configuration:**
-
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-Minutes:
-  description: Number of minutes to turn the device on or off.
-  mandatory: true
-{% endconfiguration_basic %}
-
-### Enable Climate React
-
-You can configure your Climate React settings using the `sensibo.enable_climate_react` action.
-
-{% note %}
-
-Configuring this action also turns Climate React on.
-
-When using the action, the state needs to be set to precisely what Sensibo API expects. The first time, it's recommended to use the app to configure it.
-
-{% endnote %}
-
-**Action configuration:**
-
-{% configuration_basic %}
-Target:
-  description: Select the Sensibo climate entity.
-Threshold high:
-  description: When the trigger goes above this value.
-State high threshold:
-  description: The full state to configure above the high threshold.
-Threshold low:
-  description: When the trigger goes below this value.
-State low threshold:
-  description: The full state to configure below the low threshold.
-Trigger type:
-  description: The trigger type (`temperature`, `feelsLike`, or `humidity`).
-{% endconfiguration_basic %}
-
-{% tip %}
-
-Use the [Get device mode capabilities](#get-device-mode-capabilities) action to provide a list of capabilities.
-
-{% endtip %}
-
-**Example full state:**
-
-{% raw %}
-
-```yaml
-on: true
-fanLevel: "high"
-temperatureUnit: "C"
-targetTemperature: 23
-mode: "cool"
-swing: "fixedBottom"
-horizontalSwing: "fixedLeft"
-light: "on"
-```
-
-{% endraw %}
-
-## Examples
-
-### Template switch to turn HVAC device on or off
-
-A simple switch which has `heat` or `off` as mode.
-
-{% raw %}
-
-```yaml
-switch:
-  - platform: template
-    switches:
-      ac:
-        friendly_name: "AC"
-        value_template: "{{ is_state('climate.ac', 'heat') }}"
-        turn_on:
-          action: climate.set_hvac_mode
-          target:
-            entity_id: climate.ac
-          data:
-            hvac_mode: "heat"
-        turn_off:
-          action: climate.set_hvac_mode
-          target:
-            entity_id: climate.ac
-          data:
-            hvac_mode: "off"
-```
-
-{% endraw %}
-
-### Start the timer for 30 minutes when I get home
-
-{% raw %}
-
-```yaml
-automation:
+{% example %}
+automation: |
   alias: "Example timer"
   triggers:
-    - trigger: zone
-      entity_id: person.me
-      zone: zone.home
-      event: enter
+    - trigger: zone.entered
+      target:
+        entity_id: person.me
+      options:
+        zone: zone.home
   actions:
     - action: sensibo.enable_timer
-      data:
-        minutes: 30
       target:
         entity_id: climate.hvac_device
-```
+      data:
+        minutes: 30
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
 
-### Set a full state of the HVAC device at 6pm
+### Automation: Setting the full state of the HVAC device at 18:00
 
-{% raw %}
+Set the mode, temperature, fan, swing, and light of the HVAC device in one action every day at 18:00.
 
-```yaml
-automation:
+- **Trigger**: Time
+  - **At time**: `18:00`
+- **Action**: Set full state
+  - **Target**: Your HVAC device (`climate.hvac_device`)
+  - **HVAC mode**: Heat
+  - **Target temperature**: `23`
+  - **Fan mode**: `medium`
+  - **Swing mode**: `fixedMiddleTop`
+  - **Horizontal swing mode**: `fixedCenter`
+  - **Light**: Off
+
+{% details "YAML example for setting the full state of the HVAC device at 18:00" %}
+
+Replace the entity ID with the one of your Sensibo device, and the fan and swing modes with ones your device supports.
+
+{% example %}
+automation: |
   alias: "Example full state"
   triggers:
     - trigger: time
       at: "18:00:00"
   actions:
     - action: sensibo.full_state
+      target:
+        entity_id: climate.hvac_device
       data:
         mode: "heat"
         target_temperature: 23
@@ -406,18 +212,41 @@ automation:
         swing_mode: "fixedMiddleTop"
         horizontal_swing_mode: "fixedCenter"
         light: "off"
-      target:
-        entity_id: climate.hvac_device
-```
+{% endexample %}
 
-{% endraw %}
+{% enddetails %}
+
+## Turning the HVAC device on or off with a template switch
+
+A switch that sets the HVAC mode to `heat` or `off`.
+
+```yaml
+# Example configuration.yaml entry
+template:
+  - switch:
+      - name: "AC"
+        unique_id: ac_heat_switch
+        state: "{{ is_state('climate.ac', 'heat') }}"
+        turn_on:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.ac
+            data:
+              hvac_mode: "heat"
+        turn_off:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.ac
+            data:
+              hvac_mode: "off"
+```
 
 ## Data fetching and limitations
 
 Data is {% term polling polled %} from the **Sensibo** API once every minute for all devices.
 
 If {% term polling %} cannot happen because of no connectivity or a malfunctioning API, it will retry a few times before failing.
-The user can use the [`homeassistant.update_entity`](homeassistant#action-homeassistantupdate_entity) action to manually try again later, in the case the user has solved the connectivity issue.
+The user can use the [`homeassistant.update_entity`](/integrations/homeassistant/#action-update-entity) action to manually try again later, in the case the user has solved the connectivity issue.
 
 ## Troubleshooting
 
@@ -434,6 +263,6 @@ This service is reliant on an internet connection and that the **Sensibo** API i
 When setting up a device the first time, a `remote` needs to be defined for the device in the **Sensibo** app, either automatically or manually.
 The device will appear in Home Assistant, but won't be usable as no HVAC modes can be selected.
 
-## Remove the integration
+## Removing the integration
 
 {% include integrations/remove_device_service.md %}

@@ -1,21 +1,10 @@
 ---
-title: RoonLabs music player
 description: Instructions on how to integrate a RoonLabs multi room player into Home Assistant.
-ha_category:
-  - Media player
 ha_release: 0.115
-ha_iot_class: Local Push
-ha_config_flow: true
-ha_codeowners:
-  - '@pavoni'
 ha_domain: roon
-ha_platforms:
-  - event
-  - media_player
-ha_integration_type: integration
 ---
 
-The Roon integration allows you to control [RoonLabs](https://roonlabs.com/) music players from Home Assistant.
+The **Roon** {% term integration %} allows you to control [RoonLabs](https://roonlabs.com/) music players from Home Assistant.
 
 This integration uses Roon Core, a Roon application that runs on a machine on your network. Via Roon Core, Home Assistant can control all the Roon music players on your network.
 
@@ -28,28 +17,31 @@ This integration uses Roon Core, a Roon application that runs on a machine on yo
 5. Roon core will then provide Home Assistant with the details of your media players.
 6. In Home Assistant you can then pick an area for each of your music players, and add them to Home Assistant.
 
-## Actions
+## Playing media
 
-### Action `media_player.play_media`
+The [`media_player.play_media`](/actions/media_player.play_media/) action plays media on a Roon player. Roon uses a path based on the Roon browser hierarchy to specify which media to play. You can find this by using the media browser, or by following the examples below. If Roon can't follow the path, you will find an error in the log that shows which part of the path Roon could not follow, and the possibilities at that point.
 
-Roon uses a path based on the roon browser hierarchy to specify which media to play. You can find this by using the media browser, or by following the examples below. If roon can't follow the path you will find an error in the log that will show which part of the path roon could not follow, and the possibilities at that point.
+Target the media player you want to control, then provide the following data:
 
-| Data attribute | Optional | Description                                                             |
-| ---------------------- | -------- | ----------------------------------------------------------------------- |
-| `entity_id`            | yes      | Target a specific media player. To target all media players, use `all`. |
-| `media_content_id`     | no       | A path to specify the media you want to play, see examples below.       |
-| `media_content_type`   | no       | Only `music` is supported                                               |
+- `media_content_id` (required): A path to specify the media you want to play. See the examples below.
+- `media_content_type` (required): Only `music` is supported.
 
- For example to play the album Harvest by Neil Young you should set `media_content_id` to `Library/Artists/Neil Young/Harvest` and to play BBC Radio 4 you would set `media_content_id` to `My Live Radio/BBC Radio 4`
+For example, to play the album Harvest by Neil Young, set `media_content_id` to `Library/Artists/Neil Young/Harvest`. To play BBC Radio 4, set `media_content_id` to `My Live Radio/BBC Radio 4`.
 
-### Action `roon.transfer`
+If a name in the path contains a slash (`/`), put that part of the path in double quotes, so that the slash isn't taken as a separator. For example, to play the album Rock the Rebel/Metal the Devil by Volbeat, set `media_content_id` to `Library/Artists/Volbeat/"Rock the Rebel/Metal the Devil"`.
 
-Transfer playback from one player to another.
+In YAML, put the whole value in single quotes, so that the double quotes stay part of the path:
 
-| Data attribute | Optional | Description                   |
-| ---------------------- | -------- | ----------------------------- |
-| `entity_id`            | yes      | id of the source player.      |
-| `transfer_id`          | no       | id of the destination player. |
+```yaml
+action: media_player.play_media
+target:
+  entity_id: media_player.living_room
+data:
+  media_content_type: music
+  media_content_id: 'Library/Artists/Volbeat/"Rock the Rebel/Metal the Devil"'
+```
+
+{% include integrations/actions.md %}
 
 ## Roon endpoint volume control via Home Assistant
 
@@ -69,49 +61,68 @@ The Roon volume control will now show plus and minus buttons rather than a volum
 
 ### Automation in Home Assistant
 
-Clicking on the plus and minus buttons in Roon can now trigger an automation in the volume control entity matching the media_player in Home Assistant.
+Selecting the plus and minus buttons in Roon now triggers an automation, through the volume control entity that matches the media player in Home Assistant.
 
-In this autimation you can use Home Assistant actions to provide `volume_up` and `volume_down`.
+In that automation, use Home Assistant actions to send `volume_up` and `volume_down`, as in the [automation that changes the amplifier volume from Roon](#automation-changing-the-amplifier-volume-from-roon).
 
-Here is an example automation using an IR blaster to control `media_player_study`
+## RoonLabs music player automation examples
 
-```yaml
-alias: "Roon Study Volume"
-mode: queued
-triggers:
-  - trigger: state
-    entity_id:
-      - event.study_roon_volume
-actions:
-  - choose:
-      - conditions:
-          - condition: state
-            entity_id: event.study_roon_volume
-            attribute: event_type
-            state: volume_up
-        sequence:
-          - action: remote.send_command
-            data:
-              num_repeats: 1
-              delay_secs: 0.4
-              hold_secs: 0
-              device: amplifier
-              command: volume_up
-            target:
-              entity_id: remote.ir_blaster
-      - conditions:
-          - condition: state
-            entity_id: event.study_roon_volume
-            attribute: event_type
-            state: volume_down
-        sequence:
-          - action: remote.send_command
-            data:
-              num_repeats: 1
-              delay_secs: 0.4
-              hold_secs: 0
-              device: amplifier
-              command: volume_down
-            target:
-              entity_id: remote.ir_blaster
-```
+Use the Roon volume control entities to control devices that Roon can't control directly. Create an automation in {% my automations title="**Settings** > **Automations & scenes**" %} using the following example.
+
+{% include docs/paste_yaml_tip.md %}
+
+### Automation: Changing the amplifier volume from Roon
+
+Turn the volume of an amplifier up or down with an IR blaster when you select the plus or minus button of the **Study** zone in Roon. This needs the volume control set up in Roon, as described in [Configuration in Roon](#configuration-in-roon).
+
+- **Trigger**: State changed
+  - **Entity**: Study roon volume (`event.study_roon_volume`)
+  - **From**: Is not Unknown and Unavailable
+- **Action**: Choose
+  - **Option 1**: State, which checks if the **Event type** attribute of Study roon volume is `volume_up`, then Send remote command, with the target IR blaster (`remote.ir_blaster`), **Device** `amplifier`, and **Command** `volume_up`
+  - **Option 2**: State, which checks if the **Event type** attribute of Study roon volume is `volume_down`, then Send remote command, with the target IR blaster (`remote.ir_blaster`), **Device** `amplifier`, and **Command** `volume_down`
+- **Mode**: Queued
+
+{% details "YAML example for changing the amplifier volume from Roon" %}
+
+Replace the entity IDs with the ones of your Roon volume control entity and IR blaster, and `amplifier` and the commands with the ones your IR blaster has learned.
+
+{% example %}
+automation: |
+  alias: "Roon study volume"
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: event.study_roon_volume
+      not_from:
+        - "unknown"
+        - "unavailable"
+  actions:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: event.study_roon_volume
+              attribute: event_type
+              state: "volume_up"
+          sequence:
+            - action: remote.send_command
+              target:
+                entity_id: remote.ir_blaster
+              data:
+                device: amplifier
+                command: volume_up
+        - conditions:
+            - condition: state
+              entity_id: event.study_roon_volume
+              attribute: event_type
+              state: "volume_down"
+          sequence:
+            - action: remote.send_command
+              target:
+                entity_id: remote.ir_blaster
+              data:
+                device: amplifier
+                command: volume_down
+{% endexample %}
+
+{% enddetails %}

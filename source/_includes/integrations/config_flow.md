@@ -22,7 +22,7 @@ manually:
 {% endif %}
 
 - Browse to your Home Assistant instance.
-- Go to **{% my integrations icon title="Settings > Devices & Services" %}**.
+- Go to **{% my integrations icon title="Settings > Devices & services" %}**.
 {% if page.ha_integration_type == 'helper' %}
 - At the top of the screen, select the tab: **{% my helpers %}**.
 - In the bottom right corner, select the
@@ -31,7 +31,7 @@ manually:
 - In the bottom right corner, select the
   **{% my config_flow_start icon domain=domain %}** button.
 {% endif %}
-- From the list, select **{{ name }}**.
+- Search for **{{ name }}** and select it.
 - Follow the instructions on screen to complete the setup.
 
 {% enddetails %}
